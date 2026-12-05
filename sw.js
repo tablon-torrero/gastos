@@ -2,7 +2,7 @@
 // Los datos NO pasan por aquí: la app los guarda ella misma (localStorage) y las llamadas
 // a Apps Script (otro dominio) van siempre directas a la red.
 // Al publicar una versión nueva basta con subir los archivos; si cambia esta lista, sube VERSION.
-const VERSION = 'gastos-v1';
+const VERSION = 'gastos-v2';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -14,7 +14,10 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener('install', ev => {
-  ev.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' → siempre del servidor, no de la caché del navegador (GitHub Pages la deja 10 min)
+  ev.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', ev => {
@@ -25,13 +28,16 @@ self.addEventListener('activate', ev => {
   );
 });
 
-// Lo guardado se sirve al momento y, a la vez, se trae la versión nueva para la próxima vez
+// Lo guardado se sirve al momento y, a la vez, se trae la versión nueva para la próxima vez.
+// cache: 'no-cache' → pregunta siempre al servidor (si no ha cambiado, la respuesta es mínima).
 self.addEventListener('fetch', ev => {
   const req = ev.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const clave = req.mode === 'navigate' ? './index.html' : req;
+  const esPagina = req.mode === 'navigate';
+  const clave = esPagina ? './index.html' : req;
+  const url = esPagina ? new URL('./index.html', self.registration.scope).href : req.url;
   let guardar = Promise.resolve();
-  const red = fetch(req).then(r => {
+  const red = fetch(url, { cache: 'no-cache' }).then(r => {
     if (r && r.ok && !r.redirected) {
       const copia = r.clone();
       guardar = caches.open(VERSION).then(c => c.put(clave, copia));
