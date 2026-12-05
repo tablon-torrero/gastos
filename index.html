@@ -409,12 +409,6 @@
     font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--sh); }
   .elige .dot { width: 12px; height: 12px; }
   .cola { font-size: 12px; color: var(--muted); text-align: center; max-width: 300px; }
-  /* Pantalla de clave (la primera vez en cada móvil) */
-  #entrar { z-index: 80; }
-  #entrar form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; }
-  #entrar .btn { width: 100%; max-width: none; padding: 15px; font-size: 16px; box-shadow: none; border: 0; }
-  #entrar p { text-align: center; max-width: 320px; }
-  #entrarErr { color: var(--warn); font-size: 14px; min-height: 20px; text-align: center; max-width: 320px; }
 </style>
 </head>
 <body>
@@ -598,15 +592,6 @@
   <button type="button" data-p="A"><i class="dot d-A"></i><span class="nA"></span></button>
   <button type="button" data-p="B"><i class="dot d-B"></i><span class="nB"></span></button>
 </div>
-<div class="elige" id="entrar" hidden>
-  <h2>Gastos · Sergio &amp; Inés</h2>
-  <p>Escribe la clave de la app. Solo hace falta la primera vez en cada móvil.</p>
-  <form id="entrarF" autocomplete="on">
-    <input class="txt" id="entrarK" name="password" type="password" autocomplete="current-password" placeholder="Clave" required>
-    <button type="submit" class="btn pri" id="entrarOk">Entrar</button>
-  </form>
-  <div id="entrarErr" role="alert"></div>
-</div>
 <div class="toast" id="toast"></div>
 <script>
   // Si algo falla, que se vea en pantalla en vez de quedarse en blanco
@@ -619,8 +604,6 @@
   // Dirección de la app de Apps Script (Implementar › Gestionar implementaciones › URL de la aplicación web)
   const API_URL = 'https://script.google.com/macros/s/AKfycbzdCv5W5a8vQuar-zm2qGY1SmvxjKjslP5zlGQbaID3KePv3r22M5NsdSaLa41dOsi9/exec';
   const PERSONAS = ['Sergio', 'Inés'];   // mismo orden que PERSONAS en Código.gs
-  // La clave (TOKEN de Apps Script) se escribe una vez en cada móvil y se queda guardada en él
-  let TOKEN = (() => { try { return localStorage.getItem('gastos_k') || ''; } catch (e) { return ''; } })();
   const [PA, PB] = PERSONAS;
 
   // ───────── Utilidades ─────────
@@ -665,45 +648,16 @@
    * Los fallos de red llevan "network"/"unavailable" en el mensaje para que esDeRed() los reconozca y se reintenten.
    */
   async function api(fn, ...args) {
-    if (!TOKEN) { const e = new Error('Falta la clave'); e.auth = true; pedirClave(false); throw e; }
     let r;
     try {
-      r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, token: TOKEN, args }), redirect: 'follow', cache: 'no-store' });
+      r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }), redirect: 'follow', cache: 'no-store' });
     } catch (e) { throw new Error('network: ' + ((e && e.message) || e)); }
     if (!r.ok) throw new Error('unavailable: http ' + r.status);
     let j;
     try { j = await r.json(); } catch (e) { throw new Error('unavailable: respuesta no válida del servidor'); }
     if (j && j.ok) return j.r;
-    const err = new Error((j && j.error) || 'Error desconocido');
-    if (/No autorizado/i.test(err.message)) { err.auth = true; pedirClave(true); }
-    throw err;
+    throw new Error((j && j.error) || 'Error desconocido');
   }
-
-  // ───────── Clave (primera vez en cada móvil) ─────────
-  function pedirClave(incorrecta) {
-    $('entrar').hidden = false;
-    $('entrarErr').textContent = incorrecta ? 'La clave guardada no vale. Escríbela otra vez.' : '';
-    setTimeout(() => $('entrarK').focus(), 80);
-  }
-  $('entrarF').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const k = $('entrarK').value.trim(); if (!k) return;
-    const previa = TOKEN;
-    TOKEN = k;
-    $('entrarOk').disabled = true; $('entrarErr').textContent = 'Comprobando…';
-    try {
-      const p = await apiT('apiTodo');
-      ls.set('gastos_k', k);
-      $('entrarK').value = ''; $('entrarErr').textContent = ''; $('entrar').hidden = true;
-      cargarServidor(p); repintar(); $('inicio').classList.remove('cargando');
-      procesarCola();
-    } catch (e) {
-      TOKEN = previa;
-      $('entrar').hidden = false;
-      $('entrarErr').textContent = e.auth ? 'Esa clave no es correcta.'
-        : esDeRed(e) ? 'Sin conexión. Prueba otra vez cuando tengas internet.' : 'Error: ' + (e.message || e);
-    } finally { $('entrarOk').disabled = false; }
-  });
 
   // ───────── Estado ─────────
   // "hoy" se recalcula al volver a la app: si se quedó abierta de un día (o mes) para otro, no se queda atrás
@@ -914,7 +868,7 @@
           else quitarMov((await apiT('apiBorrar', op.id)).borrado);
           cola.shift(); guardarJSON(COLA_K, cola);
         } catch (e) {
-          if (esDeRed(e) || e.auth) break;           // sin conexión o sin clave válida: se reintentará solo
+          if (esDeRed(e)) break;                     // sin conexión: se reintentará solo
           cola.shift(); guardarJSON(COLA_K, cola);   // error de verdad (p. ej. dato no válido): se descarta y se avisa
           aviso('No se pudo guardar: ' + (e.message || e));
         }
@@ -1792,8 +1746,6 @@
     if (cache && cache.v === 2) { servidor = cache; reconstruir(); pintarInicio(); }
     else { $('inicio').classList.add('cargando'); $('figura').innerHTML = '…'; }
     pintarCola();
-    // Primera vez en este móvil: pedir la clave (al acertarla se cargan los datos)
-    if (!TOKEN) { pedirClave(false); return; }
     // 2) Después: subir lo pendiente y traer lo último del servidor
     await procesarCola();
     const ok = await refrescar();
