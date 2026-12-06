@@ -562,6 +562,11 @@
   #hForm .pie { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   #pCuadro .pant { max-width: 640px; margin: 0 auto; padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   #pCuadro .fila[data-id] { cursor: pointer; }
+  /* Ajustes: la etiqueta "En pausa" no se corta aunque el nombre sea largo */
+  #pAjustes .rec .t { display: flex; align-items: center; }
+  #pAjustes .rec .t .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #pAjustes .rec .tag { flex: none; }
+  #pAjustes .bloque.suelto, #pAjustes .bloque.suelto .b-body > div { overflow: visible; }
 </style>
 </head>
 <body>
@@ -1055,7 +1060,10 @@
   function aplicarTema(animar) {
     const t = temaElegido(), ef = t === 'auto' ? (oscuroMovil.matches ? 'oscuro' : 'claro') : t;
     const cambiar = () => { document.documentElement.dataset.tema = ef; $('mTema').content = ef === 'oscuro' ? '#0c0d10' : '#f2f3f5'; };
-    if (animar && document.startViewTransition && !REDUCIR && document.documentElement.dataset.tema !== ef) document.startViewTransition(cambiar); else cambiar();
+    if (animar && document.startViewTransition && !REDUCIR && !document.hidden && document.documentElement.dataset.tema !== ef) {
+      // Si la transición se corta (p. ej. la app pasa a segundo plano), el tema ya está puesto: no es un error
+      const vt = document.startViewTransition(cambiar); vt.ready.catch(() => {}); vt.finished.catch(() => {});
+    } else cambiar();
   }
   try { oscuroMovil.addEventListener('change', () => { if (temaElegido() === 'auto') aplicarTema(true); }); } catch (e) {}
 
@@ -1997,7 +2005,7 @@
         const va = hayAnt ? variacion(x, ant.get(c) || 0, cl === 'ingreso') : null;
         return `<button type="button" class="fc" data-cat="${esc(nom)}" data-clase="${cl}"><span class="ic">${esc(emoCat(nom, cl))}</span>
           <span class="tx"><div class="f-t"><span class="nn">${esc(nom)}</span></div>${va ? `<div class="var ${va.cls}">${va.txt}</div>` : ''}</span>
-          <span class="f-a num${ing ? ' pos' : ''}">${ing ? '−' : ''}${eur(x)}<small>${pesoTxt(x, tot[cl])}</small></span>
+          <span class="f-a num${ing ? ' pos' : ''}">${ing && x > 0.004 ? '−' : ''}${eur(x)}<small>${pesoTxt(x, tot[cl])}</small></span>
           <div class="barra"><i style="--w:${x / top * 100}%"></i></div></button>`;
       }).join('') || '<div class="vacio">Nada en este periodo.</div>';
     } else {
@@ -2036,12 +2044,265 @@
     pintarTarjetaC(); pintarListaC(false);
   }
 
-  // ───────── Ajustes ─────────
+  // ───────── Ajustes: tema, recurrentes y categorías ─────────
+  const AJ = { recV: null, catV: null, abiertos: new Set(), subAb: new Set(), borrar: null };
+  const EMOJIS_CAT = ['🛒', '🍽️', '🏠', '💡', '🚇', '✈️', '🎟️', '🛍️', '💊', '📺', '🎁', '📦', '🏍️', '🏋️', '📈', '🧾', '💅', '📚', '💼', '↩️', '💶', '📖', '☕', '🐶',
+    '👶', '🚗', '⛽', '🎮', '🎵', '🧘', '💇', '🏥', '🎓', '🧴', '🍷', '🍕', '🎨', '🔧', '📱', '💻', '🍺', '💧', '📶', '🅿️', '🚆', '🏨', '🎉', '🎬', '👕', '🐾', '🧹', '🏦', '💰', '🏷️'];
+  const segPersonas = k => `<div class="seg" data-seg="${k}">${VISTAS.map(v =>
+    `<button type="button" data-v="${esc(v)}"><i class="dot d-${esc(v)}"></i>${esc(v === 'conjunto' ? 'Conjunto' : v)}</button>`).join('')}</div>`;
+
   function montarAjustes() {
-    $('pAjustes').innerHTML = `<div class="pantalla"><div class="phead"><h2>Ajustes</h2><button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x', 'stroke-width="2"')}</button></div></div>`;
-    $('pAjustes').addEventListener('click', ev => { if (ev.target.closest('[data-cerrar]')) cerrarCapa(); });
+    $('pAjustes').innerHTML = `<div class="pantalla">
+  <div class="phead"><h2>Ajustes</h2><button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x', 'stroke-width="2"')}</button></div>
+
+  <section class="bloque" data-b="tema">
+    <button class="b-head" type="button" aria-expanded="false"><span class="b-ic" style="--c:var(--t-tema)">${svg('tema')}</span>
+      <span class="b-t">Tema<small id="ajTemaN"></small></span>${svg('chev', 'class="chev"')}</button>
+    <div class="b-body"><div><div class="b-in"><div class="seg" data-seg="tema">
+      <button type="button" data-v="auto">Automático</button><button type="button" data-v="claro">Claro</button><button type="button" data-v="oscuro">Oscuro</button></div></div></div></div>
+  </section>
+
+  <section class="bloque" data-b="rec">
+    <button class="b-head" type="button" aria-expanded="false"><span class="b-ic" style="--c:var(--t-rec)">${svg('rep')}</span>
+      <span class="b-t">Recurrentes<small id="ajRecN"></small></span>${svg('chev', 'class="chev"')}</button>
+    <div class="b-body"><div><div class="b-in">
+      ${segPersonas('rec')}
+      <div class="resumen" id="ajRecRes"></div>
+      <div class="lista" id="ajRecLista"></div>
+      <button class="nuevo" type="button" data-nuevo-rec>${svg('mas')}Nuevo recurrente</button>
+    </div></div></div>
+  </section>
+
+  <section class="bloque" data-b="cat">
+    <button class="b-head" type="button" aria-expanded="false"><span class="b-ic" style="--c:var(--t-cat)">${svg('cat')}</span>
+      <span class="b-t">Categorías<small id="ajCatN"></small></span>${svg('chev', 'class="chev"')}</button>
+    <div class="b-body"><div><div class="b-in">
+      ${segPersonas('cat')}
+      <div class="leyenda" id="ajCatLey"></div>
+      <div id="ajCatLista"></div>
+    </div></div></div>
+  </section>
+</div>`;
+    $('hCat').innerHTML = `<div class="velo"><div class="hoja" role="dialog" aria-modal="true" aria-label="Categoría">
+  <div class="asa"></div>
+  <div class="h-head"><h3 id="kTit">Editar categoría</h3><button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x')}</button></div>
+  <div class="h-prev"><span class="e" id="kE"></span><input id="kN" maxlength="40" aria-label="Nombre" placeholder="Nombre" autocomplete="off"></div>
+  <div class="h-lb">Icono</div><div class="emojis" id="kEmojis"></div>
+  <div class="h-lb">De quién es</div>${segPersonas('kDe')}
+  <div id="kTipoW"><div class="h-lb">Para</div><div class="seg" data-seg="kTipo"><button type="button" data-v="gasto">Gastos</button><button type="button" data-v="ingreso">Ingresos</button></div></div>
+  <div class="h-acc"><button type="button" class="borrar" data-borrar>Borrar</button><button type="button" class="pri" data-guardar>Guardar</button></div>
+  <div class="h-aviso" id="kAviso" hidden></div>
+</div></div>`;
+    $('pAjustes').addEventListener('click', clicAjustes);
+    $('pAjustes').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList.contains('rec')) ev.target.click(); });
+    $('hCat').addEventListener('click', clicCat);
+    $('kN').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); q('#hCat [data-guardar]').click(); } });
   }
-  function pintarAjustes() {}
+
+  function pintarAjustes() {
+    if (!q('#pAjustes .bloque')) return;
+    if (!AJ.recV) AJ.recV = S.vista;
+    if (!AJ.catV) AJ.catV = S.vista;
+    qa('#pAjustes .bloque[data-b]').forEach(b => { const on = AJ.abiertos.has(b.dataset.b); b.classList.toggle('open', on); b.classList.toggle('suelto', on); q('.b-head', b).setAttribute('aria-expanded', on); });
+    $('ajTemaN').textContent = TEMAS[temaElegido()];
+    marcar(q('#pAjustes [data-seg=tema]'), temaElegido());
+    marcar(q('#pAjustes [data-seg=rec]'), AJ.recV);
+    marcar(q('#pAjustes [data-seg=cat]'), AJ.catV);
+    pintarRecAj(false); pintarCatAj(false);
+  }
+  // Un bloque abierto deja salir los menús de sus filas; mientras se abre o se cierra, recorta para animar
+  function soltar(bl, on) {
+    clearTimeout(bl._t); bl.classList.remove('suelto');
+    if (on) bl._t = setTimeout(() => bl.classList.toggle('suelto', bl.classList.contains('open')), 450);
+  }
+  function aparecer(cont) {
+    if (REDUCIR || !cont) return;
+    [...cont.children].slice(0, 20).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 300, delay: i * 22, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  }
+
+  // Recurrentes: con Sergio o Inés, los suyos y los compartidos (con su parte); con Conjunto, solo los compartidos
+  const comoMov = r => ({ tipo: r.tipo, importe: Number(r.importe) || 0, parteA: paDe(r.tipo, r.pagador, r.parteA), clase: r.clase, origen: 'recurrente' });
+  const recDe = (r, v) => v === 'conjunto' ? r.tipo === 'comun' : r.tipo === 'comun' || r.tipo === 'liquidacion' || dueno(r) === v;
+  function pintarRecAj(animar) {
+    const v = AJ.recV, orden = { activo: 0, pausado: 1, terminado: 2 };
+    const lista = D.recurrentes.filter(r => recDe(r, v))
+      .sort((a, b) => orden[estadoRec(a)] - orden[estadoRec(b)] || String(a.proxima).localeCompare(String(b.proxima)));
+    const activos = D.recurrentes.filter(r => estadoRec(r) === 'activo').length;
+    $('ajRecN').textContent = activos ? `${activos} ${activos === 1 ? 'activo' : 'activos'}` : 'Gastos e ingresos que se apuntan solos';
+    const total = lista.filter(r => estadoRec(r) === 'activo' && r.clase === 'gasto' && r.tipo !== 'liquidacion')
+      .reduce((s, r) => s + alMes(r) * (Number(r.importe) ? parte(comoMov(r), v) / Number(r.importe) : 0), 0);
+    $('ajRecRes').innerHTML = `${v === 'conjunto' ? 'Fijos compartidos' : 'Fijos de ' + esc(v)}: <b class="num">${eur(total)}</b> al mes`;
+    $('ajRecLista').innerHTML = lista.map(r => {
+      const est = estadoRec(r), tr = r.tipo === 'liquidacion', ing = r.clase === 'ingreso';
+      const p = tr ? Number(r.importe) : parte(comoMov(r), v), de = !tr && Math.abs(p - r.importe) > 0.004 ? `<small>de ${eur(r.importe)}</small>` : '';
+      const icono = tr ? '🤝' : r.categoria ? catInfo(r.categoria, r.clase).icono : '🔁';
+      const titulo = r.comercio || r.categoria || (tr ? 'Transferencia' : ing ? 'Ingreso' : 'Gasto');
+      // Con pagador, la frecuencia mensual va corta para que quepa quién paga
+      const corta = r.frecuencia === 'mensual' && Math.max(1, Number(r.cada) || 1) === 1 ? 'Día ' + isoAFecha(r.inicio).getDate() : mayus(textoFrec(r, true));
+      const sub = tr ? `${corta}, de ${r.pagador} a ${otra(r.pagador)}` : r.tipo === 'comun' ? `${corta}, ${ing ? 'cobra' : 'paga'} ${r.pagador}` : mayus(textoFrec(r, true));
+      const tag = est === 'pausado' ? '<span class="tag">En pausa</span>' : est === 'terminado' ? '<span class="tag">Terminado</span>' : '';
+      const seguro = AJ.borrar === r.id;
+      return `<div class="rec ${est !== 'activo' ? 'pausa' : ''}" data-id="${esc(r.id)}" data-menu tabindex="0">
+        <span class="e">${esc(icono)}<i class="dot d-${tr ? esc(r.pagador) : dueno(r)}"></i></span>
+        <span class="tx"><div class="t"><span class="nm">${esc(titulo)}</span>${tag}</div><div class="s">${esc(sub)}</div></span>
+        <span class="a num">${ing ? '+' : ''}${eur(p)}${de}</span>
+        <button class="mas3" type="button" aria-label="Opciones de ${esc(titulo)}">${svg('puntos')}</button>
+        <div class="menu" role="menu">
+          <button type="button" data-acc="editar">${svg('lapiz')}Editar</button>
+          ${est === 'terminado' ? '' : `<button type="button" data-acc="pausa">${svg(r.activo ? 'pausa' : 'play')}${r.activo ? 'Pausar' : 'Reanudar'}</button>`}
+          <button type="button" data-acc="borrar" class="rojo ${seguro ? 'seguro' : ''}">${svg('papelera')}${seguro ? 'Toca otra vez para borrar' : 'Borrar'}</button>
+        </div></div>`;
+    }).join('') || '<div class="vacio">No hay recurrentes. Crea uno aquí o al apuntar un gasto con el botón de repetir.</div>';
+    if (animar) aparecer($('ajRecLista'));
+  }
+
+  // Categorías: con Sergio o Inés salen primero las suyas (con su punto) y luego las de los dos
+  function pintarCatAj(animar) {
+    const v = AJ.catV;
+    const ng = D.categorias.filter(c => c.tipo === 'gasto').length, ni = D.categorias.length - ng;
+    $('ajCatN').textContent = `${ng} de gastos y ${ni} de ingresos`;
+    $('ajCatLey').hidden = v === 'conjunto';
+    $('ajCatLey').innerHTML = v === 'conjunto' ? '' : `<i class="dot d-${esc(v)}"></i>Solo de ${esc(v)}. Las demás son de los dos.`;
+    const deC = c => c.de || 'conjunto';
+    const tile = c => `<button type="button" class="cat" data-c="${esc(c.nombre)}" data-t="${c.tipo}"><span class="e">${esc(c.icono || '🏷️')}</span><span class="n">${esc(c.nombre)}</span>${v !== 'conjunto' && deC(c) === v ? `<i class="dot d-${esc(v)} marca" aria-label="Solo de ${esc(v)}"></i>` : ''}</button>`;
+    const grupo = (tipo, t) => {
+      const cs = catsDe(D.categorias, v, tipo).sort((a, b) => (deC(a) === 'conjunto') - (deC(b) === 'conjunto') || a.nombre.localeCompare(b.nombre, 'es'));
+      const ab = AJ.subAb.has(tipo);
+      return `<div class="sub ${ab ? 'open' : ''}" data-sub="${tipo}"><button type="button" class="sub-head" aria-expanded="${ab}"><span class="sub-t">${t}</span><span class="sub-n num">${cs.length}</span>${svg('chev', 'class="chev"')}</button>` +
+        `<div class="sub-body"><div><div class="rejilla">${cs.map(tile).join('')}<button type="button" class="cat nueva" data-nueva="${tipo}">${svg('mas')}<span class="n">Nueva</span></button></div></div></div></div>`;
+    };
+    $('ajCatLista').innerHTML = grupo('gasto', 'Gastos') + grupo('ingreso', 'Ingresos');
+    if (animar) qa('#ajCatLista .sub.open .rejilla').forEach(aparecer);
+  }
+
+  async function accionRec(r, accion, boton) {
+    if (boton) boton.disabled = true;
+    try {
+      cargarServidor(await apiT('apiRecurrente', { accion, id: r.id }));
+      AJ.borrar = null; repintar();
+      aviso({ borrar: 'Recurrente borrado', pausar: 'En pausa: no se apuntará hasta que lo reanudes', reanudar: 'Reanudado' }[accion]);
+    } catch (e) { if (boton) boton.disabled = false; aviso(esDeRed(e) ? 'Hace falta conexión' : 'No se pudo: ' + (e.message || e)); }
+  }
+
+  function clicAjustes(ev) {
+    const t = ev.target;
+    if (t.closest('[data-cerrar]')) return cerrarCapa();
+    const seg = t.closest('[data-seg]'), b = t.closest('button');
+    if (seg && b && seg.contains(b)) {
+      const k = seg.dataset.seg, v = b.dataset.v;
+      marcar(seg, v);
+      if (k === 'tema') { ls.set('gastos_tema', v); $('ajTemaN').textContent = TEMAS[v]; aplicarTema(true); requestAnimationFrame(() => { qa('.seg').forEach(s => delete s.dataset.listo); segs($('pAjustes')); }); }
+      if (k === 'rec' && v !== AJ.recV) { AJ.recV = v; AJ.borrar = null; pintarRecAj(true); }
+      if (k === 'cat' && v !== AJ.catV) { AJ.catV = v; pintarCatAj(true); }
+      return;
+    }
+    const sh = t.closest('.sub-head');
+    if (sh) {
+      const sub = sh.closest('.sub'), k = sub.dataset.sub, on = !sub.classList.contains('open');
+      sub.classList.toggle('open', on); sh.setAttribute('aria-expanded', on);
+      on ? AJ.subAb.add(k) : AJ.subAb.delete(k);
+      if (on) aparecer(q('.rejilla', sub));
+      return;
+    }
+    const head = t.closest('.b-head');
+    if (head) {
+      const bl = head.closest('.bloque'), k = bl.dataset.b, on = !bl.classList.contains('open');
+      bl.classList.toggle('open', on); head.setAttribute('aria-expanded', on);
+      on ? AJ.abiertos.add(k) : AJ.abiertos.delete(k);
+      soltar(bl, on);
+      if (on) requestAnimationFrame(() => segs(bl));
+      return;
+    }
+    // Recurrentes: el menú de cada fila
+    const fila = t.closest('.rec');
+    if (fila) {
+      const r = D.recurrentes.find(x => String(x.id) === fila.dataset.id); if (!r) return;
+      const acc = t.closest('[data-acc]');
+      if (acc) {
+        const a = acc.dataset.acc;
+        if (a === 'editar') { cerrarMenus(); AJ.borrar = null; return abrirForm(null, r); }
+        if (a === 'pausa') { cerrarMenus(); return accionRec(r, r.activo ? 'pausar' : 'reanudar', acc); }
+        if (a === 'borrar') {
+          if (AJ.borrar !== r.id) { AJ.borrar = r.id; acc.classList.add('seguro'); acc.lastChild.textContent = 'Toca otra vez para borrar'; return; }
+          cerrarMenus(); return accionRec(r, 'borrar', acc);
+        }
+        return;
+      }
+      const m = q('.menu', fila), on = !m.classList.contains('on');
+      cerrarMenus(); AJ.borrar = null; m.classList.toggle('on', on);
+      return;
+    }
+    if (t.closest('[data-nuevo-rec]')) return abrirForm(null, null, true);
+    const cat = t.closest('.cat');
+    if (cat) return cat.dataset.nueva ? abrirCat(null, cat.dataset.nueva) : abrirCat(D.categorias.find(c => c.nombre === cat.dataset.c && c.tipo === cat.dataset.t));
+  }
+
+  // ───────── Hoja de una categoría ─────────
+  let H = null;
+  function abrirCat(c, tipoNueva) {
+    H = c ? { orig: c, n: c.nombre, e: c.icono || '🏷️', tipo: c.tipo, de: c.de || 'conjunto' } : { orig: null, n: '', e: tipoNueva === 'ingreso' ? '💰' : '🏷️', tipo: tipoNueva, de: AJ.catV || 'conjunto' };
+    H.seguro = false;
+    $('kTit').textContent = c ? 'Editar categoría' : 'Nueva categoría';
+    $('kN').value = H.n; $('kE').textContent = H.e;
+    const lista = EMOJIS_CAT.indexOf(H.e) === -1 ? [H.e].concat(EMOJIS_CAT) : EMOJIS_CAT;
+    $('kEmojis').innerHTML = lista.map(e => `<button type="button" class="${e === H.e ? 'on' : ''}">${esc(e)}</button>`).join('');
+    q('#hCat [data-borrar]').hidden = !c; $('kAviso').hidden = true;
+    // Cambiar de gasto a ingreso dejaría sus movimientos sin categoría: solo se elige al crearla
+    $('kTipoW').hidden = !!c;
+    qa('#hCat .seg').forEach(s => delete s.dataset.listo);
+    marcar(q('#hCat [data-seg=kDe]'), H.de); marcar(q('#hCat [data-seg=kTipo]'), H.tipo);
+    abrirHoja($('hCat'));
+    if (!c) setTimeout(() => $('kN').focus({ preventScroll: true }), 400);
+  }
+
+  async function clicCat(ev) {
+    const t = ev.target, c = $('hCat');
+    if (t === q('.velo', c) || t.closest('[data-cerrar]')) return cerrarCapa();
+    const seg = t.closest('[data-seg]'), b = t.closest('button');
+    if (seg && b && seg.contains(b)) {
+      marcar(seg, b.dataset.v);
+      if (seg.dataset.seg === 'kDe') H.de = b.dataset.v;
+      if (seg.dataset.seg === 'kTipo') H.tipo = b.dataset.v;
+      return;
+    }
+    const em = t.closest('#kEmojis button');
+    if (em) {
+      H.e = em.textContent; qa('#kEmojis .on').forEach(x => x.classList.remove('on')); em.classList.add('on'); $('kE').textContent = H.e;
+      if (!REDUCIR) $('kE').animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+      return;
+    }
+    if (t.closest('[data-guardar]')) {
+      const nombre = $('kN').value.trim();
+      if (!nombre) { $('kN').focus(); return; }
+      const de = H.de === 'conjunto' ? '' : H.de;
+      const op = H.orig ? { accion: 'editar', tipo: H.orig.tipo, nombre: H.orig.nombre, nuevoNombre: nombre, icono: H.e, de }
+        : { accion: 'crear', tipo: H.tipo, nombre, icono: H.e, de };
+      return guardarCat(op, () => {
+        const v = AJ.catV, fuera = v !== 'conjunto' ? !(H.de === v || H.de === 'conjunto') : H.de !== 'conjunto';
+        return fuera ? `Guardada. Ahora está en ${nombreVista(H.de) === 'Compartidos' ? 'Conjunto' : H.de}` : 'Categoría guardada';
+      });
+    }
+    if (t.closest('[data-borrar]')) {
+      if (!H.seguro) {
+        const n = D.movimientos.filter(m => m.categoria === H.orig.nombre && m.clase === H.orig.tipo).length;
+        H.seguro = true; $('kAviso').hidden = false;
+        $('kAviso').textContent = n ? `Sus ${n} movimientos se quedarán sin categoría. Toca Borrar otra vez para confirmarlo.` : 'Toca Borrar otra vez para confirmarlo.';
+        return;
+      }
+      return guardarCat({ accion: 'borrar', tipo: H.orig.tipo, nombre: H.orig.nombre }, () => 'Categoría borrada');
+    }
+  }
+  async function guardarCat(op, texto) {
+    const bs = qa('#hCat .h-acc button');
+    bs.forEach(b => b.disabled = true);
+    try {
+      cargarServidor(await apiT('apiCategoria', op));
+      const t = texto();
+      cerrarCapa(); repintar(); aviso(t);
+    } catch (e) { aviso(esDeRed(e) ? 'Para cambiar categorías hace falta conexión' : (e.message || String(e))); }
+    finally { bs.forEach(b => b.disabled = false); }
+  }
 
   // ───────── ¿Quién eres? (primera vez en cada móvil) ─────────
   qa('#elige button').forEach(b => { q('span', b).textContent = PERSONAS[b.dataset.p]; });
