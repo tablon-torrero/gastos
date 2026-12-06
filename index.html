@@ -603,23 +603,157 @@
 <script>
   // Dirección de la app de Apps Script (Implementar › Gestionar implementaciones › URL de la aplicación web)
   const API_URL = 'https://script.google.com/macros/s/AKfycbzdCv5W5a8vQuar-zm2qGY1SmvxjKjslP5zlGQbaID3KePv3r22M5NsdSaLa41dOsi9/exec';
+
+  // ===== LÓGICA =====
+  // Cálculos sin pantalla. Se prueban con node --test herramientas/ (herramientas/app.test.js).
   const PERSONAS = ['Sergio', 'Inés'];   // mismo orden que PERSONAS en Código.gs
   const [PA, PB] = PERSONAS;
+  const fmt2 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+  const fmt0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+  const eur = n => fmt2.format(Math.abs(n) < 0.005 ? 0 : n);
+  const eur0 = n => fmt0.format(Math.round(n) || 0);
+  const r2 = n => Math.round(n * 100) / 100;
+  const REPARTIDOS = ['personal', 'comun', 'otro'];
+  /** Lo que le corresponde a la vista v de un movimiento (siempre positivo). */
+  // Periodo que cubre el tricount personal de cada uno: ahí ya apuntaba su parte de lo común
+  const CORTE_TC = { [PA]: [new Date(2026, 0, 1), new Date(2026, 10, 22, 12, 32)], [PB]: [new Date(2025, 0, 1), new Date(2026, 10, 19, 22, 22)] };
+  function parte(m, v) {
+    if (REPARTIDOS.indexOf(m.tipo) === -1) return 0;
+    // Lo importado del Tricount común no suma a cada uno en el periodo que cubre su tricount personal
+    // (Sergio: ene-2026 a 22/11/2026 12:32 · Inés: ene-2025 a 19/11/2026 22:22); fuera de ese periodo sí suma su parte
+    const ct = CORTE_TC[v];
+    if (m.origen === 'tricount_c' && ct && m._d >= ct[0] && m._d <= ct[1]) return 0;
+    if (v === 'conjunto') return m.tipo === 'comun' ? m.importe : 0;
+    return m.importe * (v === PA ? m.parteA : 1 - m.parteA);
+  }
+  /** Fracción que corresponde a PA según el tipo de movimiento. */
+  function paDe(tipo, pagador, parteA) {
+    if (tipo === 'comun') return parteA === '' || parteA == null || isNaN(Number(parteA)) ? 0.5 : Number(parteA);
+    if (tipo === 'personal') return pagador === PA ? 1 : 0;
+    if (tipo === 'otro') return pagador === PA ? 0 : 1;
+    return 0.5;
+  }
+  /** Fecha (yyyy-mm-dd) de la repetición n de una regla. Igual que ocurrencia_ en el servidor. */
+  function ocurrencia(r, n) {
+    const p = String(r.inicio).split('-').map(Number), c = Math.max(1, Number(r.cada) || 1);
+    let t;
+    if (r.frecuencia === 'diaria') t = Date.UTC(p[0], p[1] - 1, p[2] + n * c);
+    else if (r.frecuencia === 'semanal') t = Date.UTC(p[0], p[1] - 1, p[2] + 7 * n * c);
+    else {
+      const mm = p[1] - 1 + (r.frecuencia === 'anual' ? 12 : 1) * n * c;
+      const ult = new Date(Date.UTC(p[0], mm + 1, 0)).getUTCDate();
+      t = Date.UTC(p[0], mm, Math.min(p[2], ult));
+    }
+    return new Date(t).toISOString().slice(0, 10);
+  }
+
+  /** Mes "aaaa-mm" → número de mes (año·12 + mes − 1), como _k de los movimientos. */
+  const kDe = desde => { const p = String(desde).split('-').map(Number); return p[0] * 12 + p[1] - 1; };
+
+  /** Límite mensual de la vista v en el mes k: el último puesto hasta ese mes. Vacío o 0 = sin límite. */
+  function limiteDe(limites, v, k) {
+    let x = null, kx = -Infinity;
+    (limites || []).forEach(l => { const kl = kDe(l.desde); if (l.vista === v && kl <= k && kl >= kx) { kx = kl; x = l.importe; } });
+    const n = Number(x);
+    return x === '' || x == null || !(n > 0) ? null : n;
+  }
+
+  /** Lo que apuntan solos los recurrentes. */
+  const esFijo = m => m.origen === 'recurrente' || /^r:/.test(String(m.ext || ''));
+
+  /** Gasto neto de la vista v: los ingresos restan. */
+  const netoDe = (movs, v) => movs.reduce((s, m) => s + (m.clase === 'ingreso' ? -1 : 1) * parte(m, v), 0);
+
+  /** Los movimientos hasta ese día del mes (para comparar "a estas alturas"). */
+  const hastaDia = (movs, dia) => movs.filter(m => m._dia <= dia);
+
+  /** Fijos del mes k que aún no se han apuntado (recurrentes activos), con la parte de la vista v. */
+  function fijosPendientes(recurrentes, k, v) {
+    const pre = Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0');
+    let t = 0;
+    (recurrentes || []).forEach(r => {
+      if (!r.activo || !r.inicio) return;
+      const m = { tipo: r.tipo, importe: Number(r.importe) || 0, parteA: paDe(r.tipo, r.pagador, r.parteA), clase: r.clase, origen: 'recurrente' };
+      for (let n = 0; n < 5000; n++) {
+        const d = ocurrencia(r, n);
+        if (d.slice(0, 7) > pre || (r.fin && d > r.fin)) break;
+        if (d.slice(0, 7) === pre && d > String(r.cubierto || '')) t += (m.clase === 'ingreso' ? -1 : 1) * parte(m, v);
+      }
+    });
+    return t;
+  }
+
+  /** Cómo va el límite: V = lo que queda para el día a día; el ritmo admite un 10 % de margen. */
+  function estadoLimite({ T, F, g, dia, diasMes }) {
+    const V = T - F, esperado = Math.max(0, V) * dia / diasMes, margen = 0.1 * Math.max(0, V);
+    const estado = g > V ? 'pasado' : g > esperado + margen ? 'rapido' : 'bien';
+    return { V, esperado, estado, queda: V - g };
+  }
+
+  /** Parte del límite usada (nunca negativa). */
+  const pctLimite = (gastado, T) => T > 0 ? Math.max(0, gastado / T) : null;
+
+  /** Categorías que ve la vista v: las suyas y las de los dos (conjunto: solo las de los dos). */
+  const catsDe = (categorias, v, clase) => (categorias || []).filter(c => c.tipo === clase &&
+    ((c.de || 'conjunto') === 'conjunto' || c.de === v));
+
+  /** Uso de cada categoría ('clase:nombre'): rec = veces en 60 días, hace = días desde la última, usos = total. */
+  function usoCats(movs, v, ahora) {
+    const u = new Map();
+    movs.forEach(m => {
+      if (!m.categoria || parte(m, v) <= 0.004) return;
+      const k = m.clase + ':' + m.categoria, dias = Math.max(0, Math.floor((ahora - new Date(m.fecha).getTime()) / 864e5));
+      const o = u.get(k) || { rec: 0, hace: Infinity, usos: 0 };
+      o.usos++; if (dias <= 60) o.rec++; o.hace = Math.min(o.hace, dias);
+      u.set(k, o);
+    });
+    return u;
+  }
+  const SIN_USO = { rec: 0, hace: Infinity, usos: 0 };
+  /** Las 7 más usadas últimamente (a igualdad, la última usada) y el resto por orden alfabético. */
+  function ordenCats(lista, uso) {
+    const de = c => uso.get(c.tipo + ':' + c.nombre) || SIN_USO;
+    const o = lista.slice().sort((a, b) => de(b).rec - de(a).rec || de(a).hace - de(b).hace || de(b).usos - de(a).usos || a.nombre.localeCompare(b.nombre, 'es'));
+    return { top: o.slice(0, 7), resto: o.slice(7).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) };
+  }
+
+  /** "+32 € (+15 %)": rojo si es peor (más gasto o menos ingreso), verde si es mejor. */
+  function variacion(act, ant, esIngreso) {
+    const d = act - ant;
+    if (Math.abs(d) < 0.5) return { txt: 'Igual', cls: 'igual' };
+    const sg = d > 0 ? '+' : '−';
+    const pc = ant > 0.004 ? ` (${sg}${Math.abs(Math.round(d / ant * 100))}\u00a0%)` : '';
+    return { txt: sg + eur0(Math.abs(d)) + pc, cls: (esIngreso ? d < 0 : d > 0) ? 'peor' : 'mejor' };
+  }
+
+  /** Peso sobre el total: "13 %", "<1 %" o nada. */
+  const pesoTxt = (v, tot) => v < 0.005 || !(tot > 0) ? '' : v / tot < 0.005 ? '<1\u00a0%' : Math.round(v / tot * 100) + '\u00a0%';
+
+  /** Lo más gordo de una lista: por movimiento o sumado por categoría, de mayor a menor. */
+  function topsDe(movs, v, agrupar) {
+    const o = new Map();
+    movs.forEach((m, i) => {
+      const x = parte(m, v); if (x <= 0.004) return;
+      const t = agrupar === 'cat' ? (m.categoria || 'Sin categoría') : (m.comercio || m.categoria || 'Sin concepto');
+      const k = agrupar === 'cat' ? t : i;
+      o.set(k, { t, v: (o.has(k) ? o.get(k).v : 0) + x });
+    });
+    return [...o.values()].sort((a, b) => b.v - a.v);
+  }
+
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+    pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe };
+  // ===== FIN LÓGICA =====
 
   // ───────── Utilidades ─────────
   const $ = id => document.getElementById(id);
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const fmt2 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
-  const fmt0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
-  const eur = n => fmt2.format(Math.abs(n) < 0.005 ? 0 : n);
-  const eur0 = n => fmt0.format(Math.round(n) || 0);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const diaISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const otra = p => p === PA ? PB : PA;
   const letra = p => p === PA ? 'A' : 'B';
-  const r2 = n => Math.round(n * 100) / 100;
   const numES = s => {
     s = String(s == null ? '' : s).trim().replace(/\s|€/g, '');
     if (!s) return NaN;
@@ -668,23 +802,10 @@
   const perfil = () => { const p = ls.get('gastos_perfil'); return PERSONAS.indexOf(p) !== -1 ? p : null; };
   let vista = perfil() || PA;
   let hPer = 'mes';                // inicio: 'mes' | 'anio'
-  const REPARTIDOS = ['personal', 'comun', 'otro'];
   const kAnio = k => Math.floor(k / 12), kMes = k => k % 12;
   const kTitulo = k => MESES[kMes(k)] + ' ' + kAnio(k);
 
 
-  /** Lo que le corresponde a la vista v de un movimiento (siempre positivo). */
-  // Periodo que cubre el tricount personal de cada uno: ahí ya apuntaba su parte de lo común
-  const CORTE_TC = { [PA]: [new Date(2026, 0, 1), new Date(2026, 10, 22, 12, 32)], [PB]: [new Date(2025, 0, 1), new Date(2026, 10, 19, 22, 22)] };
-  function parte(m, v) {
-    if (REPARTIDOS.indexOf(m.tipo) === -1) return 0;
-    // Lo importado del Tricount común no suma a cada uno en el periodo que cubre su tricount personal
-    // (Sergio: ene-2026 a 22/11/2026 12:32 · Inés: ene-2025 a 19/11/2026 22:22); fuera de ese periodo sí suma su parte
-    const ct = CORTE_TC[v];
-    if (m.origen === 'tricount_c' && ct && m._d >= ct[0] && m._d <= ct[1]) return 0;
-    if (v === 'conjunto') return m.tipo === 'comun' ? m.importe : 0;
-    return m.importe * (v === PA ? m.parteA : 1 - m.parteA);
-  }
   const de = (k0, k1, clase, filtro) => D.movimientos.filter(m => m._k >= k0 && m._k <= k1 && m.clase === clase && (!filtro || filtro(m)));
   const suma = (lista, v) => lista.reduce((s, m) => s + parte(m, v), 0);
 
@@ -744,28 +865,8 @@
     return m;
   }
 
-  /** Fracción que corresponde a PA según el tipo de movimiento. */
-  function paDe(tipo, pagador, parteA) {
-    if (tipo === 'comun') return parteA === '' || parteA == null || isNaN(Number(parteA)) ? 0.5 : Number(parteA);
-    if (tipo === 'personal') return pagador === PA ? 1 : 0;
-    if (tipo === 'otro') return pagador === PA ? 0 : 1;
-    return 0.5;
-  }
 
   // ───────── Recurrentes: fechas ─────────
-  /** Fecha (yyyy-mm-dd) de la repetición n de una regla. Igual que ocurrencia_ en el servidor. */
-  function ocurrencia(r, n) {
-    const p = String(r.inicio).split('-').map(Number), c = Math.max(1, Number(r.cada) || 1);
-    let t;
-    if (r.frecuencia === 'diaria') t = Date.UTC(p[0], p[1] - 1, p[2] + n * c);
-    else if (r.frecuencia === 'semanal') t = Date.UTC(p[0], p[1] - 1, p[2] + 7 * n * c);
-    else {
-      const mm = p[1] - 1 + (r.frecuencia === 'anual' ? 12 : 1) * n * c;
-      const ult = new Date(Date.UTC(p[0], mm + 1, 0)).getUTCDate();
-      t = Date.UTC(p[0], mm, Math.min(p[2], ult));
-    }
-    return new Date(t).toISOString().slice(0, 10);
-  }
   const isoAFecha = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
   /** "5 dic" (o "5 dic 2027" si no es este año). */
   const fechaIso = s => { const d = isoAFecha(s); return d.getDate() + ' ' + MES3[d.getMonth()] + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : ''); };
