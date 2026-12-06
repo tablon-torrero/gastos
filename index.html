@@ -560,6 +560,8 @@
   #inicio .vacio { padding: 28px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 20px; }
   #hForm .rec-res.err { color: var(--peligro); }
   #hForm .pie { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #pCuadro .pant { max-width: 640px; margin: 0 auto; padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  #pCuadro .fila[data-id] { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1780,11 +1782,259 @@
   }
 
   // ───────── Cuadro de mando ─────────
-  function montarCuadro() {
-    $('pCuadro').innerHTML = `<div class="app"><div class="top"><h2 style="margin:0">Cuadro de mando</h2><button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x', 'stroke-width="2"')}</button></div></div>`;
-    $('pCuadro').addEventListener('click', ev => { if (ev.target.closest('[data-cerrar]')) cerrarCapa(); });
+  // serie 'gasto': la cifra y las categorías son el gasto neto (los ingresos restan, en verde al final); las barras, lo gastado cada día
+  const CU = { modo: 'mes', k: KHOY, serie: 'gasto', cat: null, ver: 'cats', orden: 'fecha', sel: null, cuantos: 40 };
+  const ICO_TODAS = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
+  I.todas = ICO_TODAS;
+  const okC = () => svg('ok', 'class="ok" stroke-width="2.2"');
+  const kMin = () => D.movimientos.reduce((k, m) => m.tipo === 'pendiente' ? k : Math.min(k, m._k), KHOY);
+  const enCurso = () => CU.modo === 'mes' ? CU.k === KHOY : kAnio(CU.k) === kAnio(KHOY);
+  const kAnt = () => CU.modo === 'mes' ? CU.k - 1 : CU.k - 12;
+  const nomPer = (k, modo) => modo === 'mes' ? MESES[kMes(k)] : String(kAnio(k));
+  const delPer = (m, k) => CU.modo === 'mes' ? m._k === k : kAnio(m._k) === kAnio(k);
+  // Para comparar a estas alturas: hasta el mismo día del mes, o hasta la misma fecha del año
+  const aEstasAlturas = m => CU.modo === 'mes' ? m._dia <= hoy.getDate() : (kMes(m._k) < hoy.getMonth() || (kMes(m._k) === hoy.getMonth() && m._dia <= hoy.getDate()));
+  const catDe = m => m.categoria || 'Sin categoría';
+  /** Movimientos del periodo que cuentan para la serie (en gastos, también los ingresos, que restan). */
+  function movsPer(k, corte) {
+    const v = S.vista;
+    return D.movimientos.filter(m => delPer(m, k) && m.tipo !== 'pendiente' && m.tipo !== 'liquidacion' && (CU.serie === 'gasto' || m.clase === 'ingreso')
+      && parte(m, v) > 0.004 && (!CU.cat || catDe(m) === CU.cat) && (!corte || aEstasAlturas(m)));
   }
-  function pintarCuadro() {}
+  const totalDe = l => CU.serie === 'gasto' ? netoDe(l, S.vista) : l.reduce((s, m) => s + parte(m, S.vista), 0);
+  const catsCuadro = () => [...new Set(D.movimientos.filter(m => m.clase === CU.serie && REPARTIDOS.indexOf(m.tipo) !== -1 && parte(m, S.vista) > 0.004).map(catDe))]
+    .sort((a, b) => a.localeCompare(b, 'es'));
+  const emoCat = (c, clase) => c === 'Sin categoría' ? '🏷️' : catInfo(c, clase).icono;
+  const corto = x => x >= 1000 ? (x / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + 'k' : String(Math.round(x));
+
+  function montarCuadro() {
+    $('pCuadro').innerHTML = `<div class="pant" id="cPant">
+  <div class="top">
+    <div class="persona"><i class="dot" id="cDot"></i><select id="cSel" aria-label="Ver de quién">${opcionesVista()}</select>${svg('chev', 'stroke-width="2.4"')}</div>
+    <button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x')}</button>
+  </div>
+  <div class="per">
+    <button class="ico" type="button" data-per="-1" aria-label="Anterior">${svg('izq', 'stroke-width="2.2"')}</button><h2 id="cPerT"></h2><button class="ico" type="button" data-per="1" aria-label="Siguiente">${svg('der', 'stroke-width="2.2"')}</button>
+    <div class="seg" id="cModo"><button type="button" data-v="mes" class="on">Mes</button><button type="button" data-v="anio">Año</button></div>
+  </div>
+  <section class="hero">
+    <div class="h-f1"><div class="h-lbl" id="cLbl"></div>
+      <button class="h-btn" type="button" data-menu aria-label="Qué mostrar" aria-haspopup="menu" aria-expanded="false">${svg('filtro', 'stroke-width="2"')}</button>
+      <div class="menu largo" id="cSerie" role="menu"></div>
+    </div>
+    <div class="h-num num" id="cNum"></div>
+    <div class="chips"><div class="cmp" id="cLim"></div><div class="cmp ant" id="cLimAnt"></div></div>
+    <div class="graf" id="cGraf"><div class="barras" id="cBarras"></div><div class="ejes" id="cEjes"></div><div class="tip" id="cTip"></div></div>
+  </section>
+  <section class="sec">
+    <div class="m-head"><h3 id="cSecT"></h3>
+      <button class="filtro" type="button" data-menu aria-label="Ver y ordenar" aria-haspopup="menu" aria-expanded="false">${svg('filtro', 'stroke-width="2"')}</button>
+      <div class="menu" role="menu">
+        <div id="cVerA"><div class="mt">Ver</div><button type="button" data-ver="cats">Por categoría${okC()}</button><button type="button" data-ver="movs">Movimientos${okC()}</button></div>
+        <div id="cVerB"><div class="mt">Ordenar por</div><button type="button" data-orden="fecha">Fecha${okC()}</button><button type="button" data-orden="importe">Importe${okC()}</button></div>
+      </div>
+    </div>
+    <button type="button" class="chipcat" id="cChip" hidden></button>
+    <div class="m-lista" id="cLista"></div>
+  </section>
+</div>`;
+    const p = $('pCuadro');
+    p.addEventListener('click', clicCuadro);
+    p.addEventListener('keydown', ev => { const f = ev.target.closest('.fila[data-id]'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); f.click(); } });
+    $('cSel').addEventListener('change', ev => { CU.sel = null; cambiarVista(ev.target.value); if (CU.cat && catsCuadro().indexOf(CU.cat) === -1) { CU.cat = null; pintarCuadro(); } });
+  }
+
+  function clicCuadro(ev) {
+    const t = ev.target, p = $('pCuadro');
+    if (t.closest('[data-cerrar]')) return cerrarCapa();
+    const bm = t.closest('[data-menu]');
+    if (bm) return alternarMenu(bm);
+    const per = t.closest('[data-per]');
+    if (per && !per.disabled) {
+      const dir = Number(per.dataset.per);
+      CU.k = CU.modo === 'mes' ? CU.k + dir : Math.min(KHOY, CU.k + dir * 12); CU.sel = null; CU.cuantos = 40;
+      if (!REDUCIR) $('cPerT').animate([{ opacity: 0, transform: `translateX(${dir * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      return pintarCuadro();
+    }
+    const md = t.closest('#cModo button');
+    if (md) { if (md.dataset.v !== CU.modo) { CU.modo = md.dataset.v; CU.k = KHOY; CU.sel = null; CU.cuantos = 40; pintarCuadro(); } return; }
+    const b = t.closest('.b');
+    if (b && !b.disabled) { const i = Number(b.dataset.i); CU.sel = CU.sel === i ? null : i; return pintarTarjetaC(); }
+    if (!t.closest('.graf') && CU.sel !== null) { CU.sel = null; pintarTarjetaC(); }
+    const se = t.closest('[data-serie]');
+    if (se) { CU.serie = se.dataset.serie; CU.cat = null; CU.sel = null; cerrarMenus(); return pintarCuadro(); }
+    const fcat = t.closest('[data-fcat]');
+    if (fcat) { CU.cat = fcat.dataset.fcat || null; CU.sel = null; CU.cuantos = 40; cerrarMenus(); return pintarCuadro(); }
+    const ve = t.closest('[data-ver]');
+    if (ve) { CU.ver = ve.dataset.ver; CU.cuantos = 40; cerrarMenus(); return pintarListaC(true); }
+    const or = t.closest('[data-orden]');
+    if (or) { CU.orden = or.dataset.orden; cerrarMenus(); return pintarListaC(true); }
+    const fc = t.closest('.fc');
+    if (fc) {
+      if (fc.dataset.clase !== CU.serie) { CU.serie = fc.dataset.clase; }
+      CU.cat = fc.dataset.cat; CU.sel = null; CU.cuantos = 40; p.scrollTo({ top: 0, behavior: REDUCIR ? 'auto' : 'smooth' }); return pintarCuadro();
+    }
+    if (t.closest('#cChip')) { CU.cat = null; CU.sel = null; return pintarCuadro(); }
+    if (t.closest('[data-masmovs]')) { CU.cuantos += 40; return pintarListaC(false); }
+    const f = t.closest('.fila[data-id]');
+    if (f) { const m = D.movimientos.find(x => String(x.id) === f.dataset.id); if (m) abrirForm(m); }
+  }
+
+  let datosG = [];
+  const anillo = p => { const C = 2 * Math.PI * 6; return `<svg class="anillo" viewBox="0 0 16 16" aria-hidden="true"><circle class="fo" cx="8" cy="8" r="6"/><circle class="pr" cx="8" cy="8" r="6" stroke-dasharray="${Math.min(1, p) * C} ${C}"/></svg>`; };
+
+  function pintarTarjetaC() {
+    const v = S.vista, per = nomPer(CU.k, CU.modo), curso = enCurso(), k0 = kMin();
+    $('cPerT').textContent = CU.modo === 'mes' ? `${nomMes(CU.k)} ${kAnio(CU.k)}` : String(kAnio(CU.k));
+    q('#pCuadro [data-per="-1"]').disabled = CU.modo === 'mes' ? CU.k <= k0 : kAnio(CU.k) <= kAnio(k0);
+    q('#pCuadro [data-per="1"]').disabled = curso;
+    $('cLbl').textContent = CU.cat ? `${CU.cat} en ${per}` : `${CU.serie === 'gasto' ? 'Gastado' : 'Ingresado'} en ${per}`;
+    const l = movsPer(CU.k), total = totalDe(l);
+    contar($('cNum'), total, 650);
+    // Parte del límite usada (con fijos) y la del mes anterior con su propio límite: solo en Mes, en gastos y sin categoría
+    const conLim = CU.modo === 'mes' && CU.serie === 'gasto' && !CU.cat;
+    const T = conLim ? limiteDe(D.limites, v, CU.k) : null, hl = $('cLim');
+    hl.hidden = !T;
+    if (T) {
+      const p = pctLimite(total, T);
+      hl.classList.toggle('pasa', p > 1);
+      hl.innerHTML = `${anillo(p)}<span>${Math.round(p * 100)} % del límite</span>`;
+      hl.title = `Límite de ${MESES[kMes(CU.k)]}: ${eur0(T)}`;
+    }
+    const Ta = T && kAnt() >= k0 ? limiteDe(D.limites, v, kAnt()) : null, ha = $('cLimAnt');
+    ha.hidden = !Ta;
+    if (Ta) {
+      const pa = pctLimite(totalDe(movsPer(kAnt(), curso)), Ta), mA = MESES[kMes(kAnt())];
+      ha.innerHTML = `${anillo(pa)}<span>${curso ? `A estas alturas de ${mA}: ` : `En ${mA}: `}${Math.round(pa * 100)} %</span>`;
+      ha.title = `Límite de ${mA}: ${eur0(Ta)}`;
+    }
+    // Barras: lo gastado (o ingresado) cada día o cada mes; claro, los fijos
+    const n = CU.modo === 'mes' ? diasDe(CU.k) : 12, dd = new Array(n).fill(0), fx = new Array(n).fill(0);
+    const lb = l.filter(m => m.clase === CU.serie), idx = m => CU.modo === 'mes' ? m._dia - 1 : kMes(m._k);
+    lb.forEach(m => { (esFijo(m) ? fx : dd)[idx(m)] += parte(m, v); });
+    const hechos = !curso ? n : CU.modo === 'mes' ? hoy.getDate() : hoy.getMonth() + 1;
+    // Lo más gordo de cada barra: en Mes, los movimientos de ese día; en Año, las categorías de ese mes (o los movimientos, si hay categoría)
+    const grupos = new Array(n).fill(0).map(() => []);
+    lb.forEach(m => grupos[idx(m)].push(m));
+    const tops = grupos.map(g => CU.modo === 'mes' || CU.cat ? topsDe(g, v, 'mov') : topsDe(g, v, 'cat').map(x => ({ t: `${emoCat(x.t, CU.serie)} ${x.t}`, v: x.v })));
+    datosG = dd.map((x, i) => ({ v: i < hechos ? x + fx[i] : null, tops: tops[i], dd: x, fx: fx[i],
+      et: CU.modo === 'mes' ? String(i + 1) : mayus(MESES[i]).slice(0, 1), largo: CU.modo === 'mes' ? `${i + 1} de ${MESES[kMes(CU.k)]}` : `${mayus(MESES[i])} ${kAnio(CU.k)}` }));
+    // La media es del día a día (sin fijos), como la barra de Inicio
+    const media = dd.slice(0, hechos).reduce((s, x) => s + x, 0) / Math.max(1, hechos);
+    const orden = datosG.slice(0, hechos).map(d => d.v).sort((a, b) => b - a);
+    // Solo se corta la barra disparada si hay otras barras que ver
+    const corta = (orden[1] || 0) > 0.005 && orden[0] > 2.6 * Math.max(orden[1], media, 1);
+    const max = Math.max(1, corta ? Math.max(orden[1] * 1.2, media * 1.4) : Math.max(orden[0] || 0, media) * 1.05);
+    const H = 132 - 18, cont = $('cBarras'), gap = CU.modo === 'mes' ? '3px' : '8px';
+    cont.style.setProperty('--n', n); cont.style.setProperty('--gap', gap);
+    $('cEjes').style.setProperty('--n', n); $('cEjes').style.setProperty('--gap', gap);
+    // Reutiliza las barras si el número no cambia, para que crezcan o encojan en vez de aparecer de golpe
+    if (cont.children.length !== n + 1) {
+      cont.innerHTML = datosG.map((d, i) => `<button type="button" class="b" data-i="${i}" style="--i:${i}"><span class="pila"><i class="f"></i><i class="v"></i></span></button>`).join('') + '<div class="media"><span>media</span></div>';
+      void cont.offsetHeight;
+    }
+    datosG.forEach((d, i) => {
+      const b = cont.children[i], fut = d.v === null, alta = !fut && d.v > max;
+      b.className = 'b' + (fut ? ' fut' : d.v < 0.005 ? ' cero' : '') + (alta ? ' corta' : '') + (CU.sel === i ? ' on' : '');
+      b.disabled = fut;
+      b.setAttribute('aria-label', fut ? d.largo : `${d.largo}: ${eur(d.v)}`);
+      const pila = q('.pila', b);
+      pila.style.setProperty('--h', fut ? '3px' : Math.min(100, d.v / max * 100) + '%');
+      q('.f', pila).style.setProperty('--g', fut || !d.v ? 0 : d.fx);
+      q('.v', pila).style.setProperty('--g', fut || !d.v ? 0 : d.dd);
+      const cv = q('.cv', b);
+      if (alta) { if (!cv) b.insertAdjacentHTML('beforeend', '<span class="cv"></span>'); q('.cv', b).textContent = corto(d.v); } else if (cv) cv.remove();
+    });
+    cont.classList.toggle('sel', CU.sel !== null);
+    const med = q('.media', cont);
+    med.hidden = media < 0.005; med.style.setProperty('--m', Math.min(H, media / max * H) + 'px');
+    $('cEjes').innerHTML = datosG.map((d, i) => `<span>${CU.modo === 'anio' || i === 0 || (i + 1) % 5 === 0 ? d.et : ''}</span>`).join('');
+    pintarTip();
+  }
+
+  function pintarTip() {
+    const tip = $('cTip'), i = CU.sel, d = datosG[i];
+    if (i === null || !d || d.v === null) { tip.classList.remove('on'); return; }
+    const b = $('cBarras').children[i], g = $('cGraf').getBoundingClientRect(), r = q('.pila', b).getBoundingClientRect();
+    const corta = t => t.length > 22 ? t.slice(0, 21) + '…' : t, otros = d.tops.length - 4;
+    const lineas = d.tops.slice(0, 4).map(x => `<div class="tl"><span>${esc(corta(x.t))}</span><b class="num">${eur(x.v)}</b></div>`).join('')
+      + (otros > 0 ? `<div class="tl mas">y ${otros} ${CU.modo === 'anio' && !CU.cat ? (otros === 1 ? 'categoría ' : 'categorías ') : ''}más</div>` : '');
+    tip.innerHTML = `${eur(d.v)}<small>${esc(d.largo)}</small>${d.tops.length ? `<div class="tops">${lineas}</div>` : ''}`;
+    const w = tip.offsetWidth, x = r.left + r.width / 2 - g.left;
+    tip.style.setProperty('--x', Math.max(w / 2, Math.min($('cGraf').offsetWidth - w / 2, x)) + 'px');
+    tip.style.setProperty('--y', (g.bottom - r.top + 6) + 'px');
+    tip.classList.add('on');
+  }
+
+  function pintarListaC(animar) {
+    const lista = $('cLista'), curso = enCurso(), v = S.vista, verMovs = CU.cat || CU.ver === 'movs';
+    $('cSecT').textContent = verMovs ? 'Movimientos' : 'Por categoría';
+    $('cChip').hidden = !CU.cat;
+    if (CU.cat) $('cChip').innerHTML = `<span>${esc(emoCat(CU.cat, CU.serie))}</span>${esc(CU.cat)}<span class="x">${svg('x')}</span>`;
+    $('cVerA').hidden = !!CU.cat; $('cVerB').hidden = !verMovs;
+    qa('#pCuadro [data-ver]').forEach(b => b.classList.toggle('on', b.dataset.ver === CU.ver));
+    qa('#pCuadro [data-orden]').forEach(b => b.classList.toggle('on', b.dataset.orden === CU.orden));
+    $('cSerie').innerHTML = `<div class="mt">Mostrar</div>
+      <button type="button" data-serie="gasto" class="${CU.serie === 'gasto' ? 'on' : ''}">Gastos${okC()}</button><button type="button" data-serie="ingreso" class="${CU.serie === 'ingreso' ? 'on' : ''}">Ingresos${okC()}</button>
+      <div class="sep"></div><div class="mt">Categoría</div>
+      <button type="button" data-fcat="" class="${CU.cat ? '' : 'on'}"><span class="em">${svg('todas')}</span>Todas${okC()}</button>
+      ${catsCuadro().map(c => `<button type="button" data-fcat="${esc(c)}" class="${CU.cat === c ? 'on' : ''}"><span class="em">${esc(emoCat(c, CU.serie))}</span>${esc(c)}${okC()}</button>`).join('')}`;
+    if (!verMovs) {
+      // Por categoría: en gastos, los ingresos van al final en verde y restando
+      const act = new Map(), ant = new Map(), clave = m => m.clase + '\u0000' + catDe(m);
+      movsPer(CU.k).forEach(m => act.set(clave(m), (act.get(clave(m)) || 0) + parte(m, v)));
+      movsPer(kAnt(), curso).forEach(m => ant.set(clave(m), (ant.get(clave(m)) || 0) + parte(m, v)));
+      const claves = [...new Set([...act.keys(), ...ant.keys()])];
+      const deClase = cl => claves.filter(c => c.split('\u0000')[0] === cl)
+        .sort((a, b) => (act.get(b) || 0) - (act.get(a) || 0) || (ant.get(b) || 0) - (ant.get(a) || 0));
+      const orden = CU.serie === 'gasto' ? deClase('gasto').concat(deClase('ingreso')) : deClase('ingreso');
+      const totCl = cl => [...act.entries()].filter(([c]) => c.split('\u0000')[0] === cl).reduce((s, [, x]) => s + x, 0);
+      const tot = { gasto: totCl('gasto'), ingreso: totCl('ingreso') }, top = Math.max(1, ...act.values());
+      const k0 = kMin(), hayAnt = CU.modo === 'mes' ? kAnt() >= k0 : kAnio(kAnt()) >= kAnio(k0), et = nomPer(kAnt(), CU.modo);
+      const cab = orden.length && hayAnt ? `<div class="gh">Comparado con ${et}${curso ? ' a estas alturas' : ''}</div>` : '';
+      lista.innerHTML = cab + orden.map(c => {
+        const [cl, nom] = c.split('\u0000'), x = act.get(c) || 0, ing = cl === 'ingreso' && CU.serie === 'gasto';
+        const va = hayAnt ? variacion(x, ant.get(c) || 0, cl === 'ingreso') : null;
+        return `<button type="button" class="fc" data-cat="${esc(nom)}" data-clase="${cl}"><span class="ic">${esc(emoCat(nom, cl))}</span>
+          <span class="tx"><div class="f-t"><span class="nn">${esc(nom)}</span></div>${va ? `<div class="var ${va.cls}">${va.txt}</div>` : ''}</span>
+          <span class="f-a num${ing ? ' pos' : ''}">${ing ? '−' : ''}${eur(x)}<small>${pesoTxt(x, tot[cl])}</small></span>
+          <div class="barra"><i style="--w:${x / top * 100}%"></i></div></button>`;
+      }).join('') || '<div class="vacio">Nada en este periodo.</div>';
+    } else {
+      const l = movsPer(CU.k);
+      const fila = m => {
+        const p = parte(m, v), ing = m.clase === 'ingreso';
+        const sub = (CU.cat ? '' : catDe(m)) + (m.tipo === 'comun' && v !== 'conjunto' && m.pagador !== v ? (CU.cat ? '' : ', ') + `pagó ${m.pagador}` : '');
+        return `<div class="fila" data-id="${esc(m.id)}" role="button" tabindex="0"><span class="ic">${esc(iconoDe(m))}<i class="dot d-${dueno(m)}"></i></span>
+          <span class="tx"><div class="f-t"><span class="nn">${esc(m.comercio || m.categoria || (ing ? 'Ingreso' : 'Gasto'))}</span></div><div class="f-s">${esc(sub || (CU.modo === 'anio' ? `${m._dia} de ${MESES[kMes(m._k)]}` : nombreVista(dueno(m))))}</div></span>
+          <span class="f-a num ${ing ? 'pos' : ''}">${ing ? '+' : ''}${eur(p)}${Math.abs(p - m.importe) > 0.004 ? `<small>de ${eur(m.importe)}</small>` : ''}</span></div>`;
+      };
+      let h = '';
+      if (CU.orden === 'importe') { l.sort((a, b) => parte(b, v) - parte(a, v)); h = l.slice(0, CU.cuantos).map(fila).join(''); }
+      else {
+        l.sort((a, b) => b.fecha - a.fecha);
+        let g = null;
+        l.slice(0, CU.cuantos).forEach(m => {
+          const gg = CU.modo === 'mes' ? nomDia(m._d) : mayus(MESES[kMes(m._k)]);
+          if (gg !== g) { h += `<div class="gh">${esc(gg)}</div>`; g = gg; }
+          h += fila(m);
+        });
+      }
+      if (l.length > CU.cuantos) h += `<button type="button" class="mas-btn" data-masmovs>Ver ${Math.min(40, l.length - CU.cuantos)} más</button>`;
+      lista.innerHTML = h || '<div class="vacio">Nada en este periodo.</div>';
+    }
+    if (animar && !REDUCIR) qa('#cLista > *').slice(0, 14).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 300, delay: i * 18, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  }
+
+  function pintarCuadro() {
+    if (!$('cPant')) return;
+    $('cPant').dataset.v = S.vista;
+    $('cDot').className = 'dot d-' + S.vista;
+    $('cSel').value = S.vista;
+    marcar($('cModo'), CU.modo);
+    pintarTarjetaC(); pintarListaC(false);
+  }
 
   // ───────── Ajustes ─────────
   function montarAjustes() {
@@ -1829,7 +2079,7 @@
     alCambiarMes(kViejo);
     return true;
   }
-  function alCambiarMes(kViejo) {}
+  function alCambiarMes(kViejo) { if (CU.k === kViejo) CU.k = KHOY; }   // el cuadro seguía en el mes actual: pasa al nuevo
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     if (nuevoDia()) repintar();
