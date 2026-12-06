@@ -2,7 +2,8 @@
 // Los datos NO pasan por aquí: la app los guarda ella misma (localStorage) y las llamadas
 // a Apps Script (otro dominio) van siempre directas a la red.
 // Al publicar una versión nueva basta con subir los archivos; si cambia esta lista, sube VERSION.
-const VERSION = 'gastos-v2';
+const VERSION = 'gastos-v3';
+const FUENTES = 'gastos-fuentes';   // la letra (Google Fonts): se guarda la primera vez y ya no cambia
 const ARCHIVOS = [
   './',
   './index.html',
@@ -23,7 +24,7 @@ self.addEventListener('install', ev => {
 self.addEventListener('activate', ev => {
   ev.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== FUENTES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,7 +33,16 @@ self.addEventListener('activate', ev => {
 // cache: 'no-cache' → pregunta siempre al servidor (si no ha cambiado, la respuesta es mínima).
 self.addEventListener('fetch', ev => {
   const req = ev.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  const host = new URL(req.url).hostname;
+  if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com') {
+    ev.respondWith(caches.open(FUENTES).then(c => c.match(req).then(g => g || fetch(req).then(r => {
+      if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone());
+      return r;
+    }))));
+    return;
+  }
+  if (new URL(req.url).origin !== self.location.origin) return;
   const esPagina = req.mode === 'navigate';
   const clave = esPagina ? './index.html' : req;
   const url = esPagina ? new URL('./index.html', self.registration.scope).href : req.url;
