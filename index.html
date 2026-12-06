@@ -216,7 +216,6 @@
   #hForm .d-Sergio { background: var(--sergio); }
   #hForm .d-Inés { background: var(--ines); }
   #hForm .d-conjunto { background: var(--conj); }
-  #hForm .saldar { border: 0; border-radius: 10px; padding: 7px 12px; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; font-size: 13px; }
   #hForm .velo { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; background: rgba(0,0,0,.32); opacity: 0; pointer-events: none; transition: opacity .35s; }
   #hForm .velo.on { opacity: 1; pointer-events: auto; }
   #hForm .hoja { --tc: var(--card-c); --acc: var(--conj); width: 100%; max-height: 95%; overflow-y: auto; scrollbar-width: none; background: var(--bg); color: var(--ink); border-radius: 28px 28px 0 0; padding: 8px 16px 0; transform: translateY(100%); transition: transform .5s cubic-bezier(.2,.9,.25,1), --tc .5s ease, --acc .5s ease; box-shadow: 0 -10px 40px -10px rgba(0,0,0,.3); }
@@ -307,6 +306,9 @@
   #hForm .step button { width: 36px; height: 36px; border: 0; background: transparent; font-size: 18px; font-weight: 600; cursor: pointer; color: var(--ink); padding: 0; }
   #hForm .step b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
   #hForm .rec-res { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink2); background: color-mix(in srgb, var(--acc) 11%, var(--surface)); padding: 10px 12px; border-radius: 12px; }
+  #hForm .txt { width: 100%; height: 46px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: var(--sh-ctrl); padding: 0 14px; font-size: 15px; outline: none; color: var(--ink); }
+  #hForm .txt-w { position: relative; }
+  #hForm .txt-w .txt { padding-right: 46px; }
   #hForm .nota-btn { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; transition: color .2s, background .2s; }
   #hForm .nota-btn svg { width: 18px; height: 18px; }
   #hForm .nota-btn.on { color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surface)); }
@@ -556,6 +558,8 @@
   #inicio .f-a.neutro { color: var(--muted); }
   #inicio .fila:focus-visible { outline: 2px solid var(--sergio); outline-offset: -2px; }
   #inicio .vacio { padding: 28px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 20px; }
+  #hForm .rec-res.err { color: var(--peligro); }
+  #hForm .pie { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -1389,7 +1393,391 @@
   }
 
   // ───────── Formulario de gasto, ingreso o transferencia ─────────
-  function abrirForm(m) { aviso('El formulario nuevo llega en el siguiente paso'); }
+  // abrirForm(null) = nuevo · abrirForm(mov) = editar (o clasificar un aviso del banco)
+  // abrirForm(null, regla) = editar un recurrente · abrirForm(null, null, true) = nuevo recurrente
+  let F = {};
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const hojaF = () => q('#hForm .hoja');
+
+  function montarForm() {
+    $('hForm').innerHTML = `<div class="velo"><form class="hoja" novalidate autocomplete="off" role="dialog" aria-modal="true" aria-label="Añadir">
+  <div class="asa"></div>
+  <div class="h-top">
+    <div class="seg" data-seg="clase"><button type="button" data-v="gasto">Gasto</button><button type="button" data-v="ingreso">Ingreso</button><button type="button" data-v="transfer">Transferencia</button></div>
+    <button type="button" class="ico" data-cerrar aria-label="Cerrar">${svg('x')}</button>
+  </div>
+  <div class="banco" id="fBanco" hidden><span class="e" id="fBancoE"></span><div><b id="fBancoT"></b><span id="fBancoS"></span></div></div>
+
+  <div class="imp-card" id="fCard">
+    <div class="ic-lbl" id="fTit"></div>
+    <label class="imp"><span class="signo" id="fSigno" hidden>+</span><input id="fImp" inputmode="decimal" placeholder="0,00" aria-label="Importe"><span class="medir" id="fMedir" aria-hidden="true"></span><span class="eur">€</span></label>
+    <div class="seg en-card" data-seg="de" id="fDe"><button type="button" data-v="${esc(PA)}">${esc(PA)}</button><button type="button" data-v="${esc(PB)}">${esc(PB)}</button><button type="button" data-v="conjunto">Conjunto</button></div>
+    <div class="tr" id="fTr"><span class="tr-p" id="fTrDe"></span>${svg('flecha')}<span class="tr-p" id="fTrA"></span>
+      <button type="button" class="tr-swap" data-swap aria-label="Cambiar quién envía">${svg('swap')}</button></div>
+  </div>
+
+  <section class="f-sec" id="fCatSec"><div class="f-lb">Categoría</div><div class="cats" id="fCats"></div></section>
+
+  <section class="f-sec" id="fConj">
+    <button type="button" class="caja" data-det aria-expanded="false"><span class="av" id="fAv"></span><span class="r-t" id="fResT"></span>${svg('chev', 'class="chev"')}</button>
+    <div class="plega" id="fDet"><div><div class="det-in">
+      <div class="f-lb2" id="fLbPag">Quién ha pagado</div>
+      <div class="seg" data-seg="pag">${PERSONAS.map(p => `<button type="button" data-v="${esc(p)}"><i class="dot d-${esc(p)}"></i>${esc(p)}</button>`).join('')}</div>
+      <div class="f-lb2">Cómo se reparte</div>
+      <div class="seg" data-seg="reparto"><button type="button" data-v="medias">A medias</button><button type="button" data-v="importes">Por importes</button></div>
+      <div class="split" id="fSplit">
+        <label><span><i class="dot d-${esc(PA)}"></i>${esc(PA)}</span><input id="fA" inputmode="decimal" placeholder="0,00"></label>
+        <label><span><i class="dot d-${esc(PB)}"></i>${esc(PB)}</span><input id="fB" inputmode="decimal" placeholder="0,00"></label>
+        <p class="split-msg" id="fSplitMsg"></p>
+      </div>
+    </div></div></div>
+  </section>
+  <section class="f-sec" id="fInd">
+    <label class="caja"><span class="r-t" id="fOtroT"></span><input type="checkbox" class="sw" id="fOtro"></label>
+    <p class="nota-p" id="fOtroMsg"></p>
+  </section>
+  <section class="f-sec" id="fTrS"><p class="nota-p" style="margin-top:0">No cuenta como gasto: solo cambia lo que os debéis.</p></section>
+
+  <section class="f-sec"><div class="f-lb" id="fLbFecha">Cuándo</div>
+    <div class="fecha">
+      <button type="button" class="chip" data-f="hoy">Hoy</button><button type="button" class="chip" data-f="ayer">Ayer</button>
+      <span class="chip-w"><button type="button" class="chip" data-f="otro">${svg('cal')}<span id="fOtroDia">Otro día</span></button><input type="date" class="oculto" id="fFechaOtro" tabindex="-1" aria-label="Otro día"></span>
+      <button type="button" class="rep" data-rep aria-pressed="false" aria-label="Repetir">${svg('rep')}</button>
+    </div>
+    <div class="plega" id="fRec"><div><div class="rec-in">
+      <div class="seg" data-seg="frec"><button type="button" data-v="diaria">Diario</button><button type="button" data-v="semanal">Semanal</button><button type="button" data-v="mensual">Mensual</button><button type="button" data-v="anual">Anual</button></div>
+      <div class="paso"><span>Cada</span><span class="step"><button type="button" data-cada="-1" aria-label="Menos">−</button><b id="fCada">1</b><button type="button" data-cada="1" aria-label="Más">+</button></span><span id="fCadaUd"></span></div>
+      <div class="seg" data-seg="hasta"><button type="button" data-v="nunca">Sin fin</button><button type="button" data-v="fecha">Hasta una fecha</button><button type="button" data-v="veces">Nº de veces</button></div>
+      <input type="date" class="txt" id="fFin" aria-label="Último día">
+      <div class="paso" id="fVecesF"><span class="step"><button type="button" data-veces="-1" aria-label="Menos">−</button><b id="fVeces">12</b><button type="button" data-veces="1" aria-label="Más">+</button></span><span>veces en total</span></div>
+      <p class="rec-res" id="fRecRes"></p>
+    </div></div></div>
+  </section>
+
+  <section class="f-sec">
+    <div class="txt-w"><input class="txt" id="fConcepto" maxlength="120" placeholder="Concepto (opcional)"><button type="button" class="nota-btn" data-nota aria-label="Añadir una nota" aria-pressed="false">${svg('nota')}</button></div>
+    <div class="plega" id="fNotaW"><div><div style="padding:8px 0 2px"><input class="txt" id="fNota" maxlength="200" placeholder="Una nota para acordaros"></div></div></div>
+  </section>
+
+  <div class="pie">
+    <button type="button" class="borrar" data-borrar aria-label="Borrar">${svg('papelera')}<span>¿Borrar?</span></button>
+    <button type="submit" class="guardar"><span class="g-t" id="fGuardarT">Guardar</span>${svg('ok', 'class="g-ok" stroke-width="2.6"')}</button>
+  </div>
+</form></div>`;
+    const c = $('hForm'), hoja = hojaF();
+    c.addEventListener('click', clicForm);
+    hoja.addEventListener('submit', ev => { ev.preventDefault(); guardar(); });
+    hoja.addEventListener('input', ev => {
+      const id = ev.target.id, imp = numES($('fImp').value);
+      if (id === 'fImp') {
+        anchoImp();
+        if (F.reparto === 'importes') { const a = numES($('fA').value); if (imp > 0 && a >= 0 && a <= imp) $('fB').value = fmtIn(imp - a); }
+        pintarForm();
+      }
+      if (id === 'fA' || id === 'fB') {
+        const v = numES(ev.target.value), otro = id === 'fA' ? 'fB' : 'fA';
+        if (imp > 0 && v >= 0 && v <= imp) $(otro).value = fmtIn(imp - v);
+        validarSplit();
+      }
+      if (id === 'fFechaOtro' || id === 'fFin') { if (id === 'fFechaOtro' && $('fFechaOtro').value) F.fecha = 'otro'; pintarForm(); }
+    });
+    $('fFechaOtro').addEventListener('change', () => { if ($('fFechaOtro').value) F.fecha = 'otro'; pintarForm(); });
+    $('fFin').addEventListener('change', pintarForm);
+    $('fOtro').addEventListener('change', () => { F.otro = $('fOtro').checked; pintarForm(); });
+    $('fImp').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('fImp').blur(); } });
+  }
+
+  const fechaSel = () => {
+    if (F.fecha === 'hoy') return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 12);
+    if (F.fecha === 'ayer') return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1, 12);
+    return $('fFechaOtro').value ? isoAFecha($('fFechaOtro').value) : new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 12);
+  };
+  function ponerFecha(d) {
+    const iso = diaISO(d), ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1);
+    F.fecha = iso === diaISO(hoy) ? 'hoy' : iso === diaISO(ayer) ? 'ayer' : 'otro';
+    $('fFechaOtro').value = F.fecha === 'otro' ? iso : '';
+  }
+  /** "3 dic" o "3 dic 2025". */
+  const fFecha = (d, anio) => d.getDate() + ' ' + MES3[d.getMonth()] + (anio || d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : '');
+
+  function abrirForm(m, r, nuevoRec) {
+    const base = r ? { clase: r.clase, tipo: r.tipo, pagador: r.pagador, categoria: r.categoria, importe: r.importe, comercio: r.comercio, nota: r.nota,
+      parteA: paDe(r.tipo, r.pagador, r.parteA), _d: isoAFecha(r.inicio) } : m;
+    const pend = !!m && m.tipo === 'pendiente';
+    F = { modo: r ? 'regla' : pend ? 'clasificar' : m ? 'editar' : 'nuevo', id: m ? m.id : null,
+      clase: 'gasto', de: 'conjunto', cat: '', pag: perfil() || PA, envia: perfil() || PA, reparto: 'medias', otro: false, fecha: 'hoy',
+      rec: !!r || !!nuevoRec, recId: r ? r.id : null, recUltima: r ? r.cubierto || r.ultima || '' : '',
+      frec: r ? r.frecuencia : 'mensual', cada: r ? Math.max(1, Number(r.cada) || 1) : 1, hasta: r && r.fin ? 'fecha' : 'nunca', veces: 12,
+      det: false, catsMas: false, nota: false, borrar: false, guardando: false };
+    ['fImp', 'fConcepto', 'fNota', 'fA', 'fB', 'fFechaOtro', 'fFin'].forEach(id => { $(id).value = ''; });
+    if (base) {
+      const tr = base.tipo === 'liquidacion';
+      Object.assign(F, { clase: tr ? 'transfer' : base.clase === 'ingreso' ? 'ingreso' : 'gasto',
+        de: pend || tr || base.tipo === 'comun' ? 'conjunto' : base.tipo === 'otro' ? otra(base.pagador) : base.pagador,
+        otro: base.tipo === 'otro', pag: PERSONAS.indexOf(base.pagador) !== -1 ? base.pagador : F.pag, envia: PERSONAS.indexOf(base.pagador) !== -1 ? base.pagador : F.envia,
+        cat: base.categoria || '', reparto: base.tipo === 'comun' && Math.abs(base.parteA - 0.5) > 0.0005 ? 'importes' : 'medias' });
+      if (VISTAS.indexOf(F.de) === -1) F.de = 'conjunto';
+      $('fImp').value = fmtIn(base.importe); $('fConcepto').value = base.comercio || '';
+      const nota = base.nota && base.nota !== 'Tricount' ? base.nota : '';
+      $('fNota').value = nota; F.nota = !!nota;
+      if (F.reparto === 'importes') { $('fA').value = fmtIn(base.importe * base.parteA); $('fB').value = fmtIn(base.importe * (1 - base.parteA)); F.det = true; }
+      ponerFecha(base._d);
+      if (r && r.fin) $('fFin').value = r.fin;
+    }
+    // De dónde viene: un aviso del banco o un recurrente
+    const deRec = !!m && !pend && esFijo(m);
+    $('fBanco').hidden = !pend && !deRec;
+    if (pend) { $('fBancoE').textContent = '🏦'; $('fBancoT').textContent = m.texto || m.comercio || 'Aviso del banco'; $('fBancoS').textContent = 'Aviso del banco. Di de quién es y qué fue.'; }
+    if (deRec) { $('fBancoE').textContent = '🔁'; $('fBancoT').textContent = 'Lo apuntó solo un recurrente'; $('fBancoS').textContent = 'Si lo cambias aquí, cambia solo este. Los próximos, en Ajustes › Recurrentes.'; }
+    qa('#hForm .seg').forEach(s => delete s.dataset.listo);
+    hojaF().scrollTop = 0;
+    hojaF().classList.remove('hecho');
+    pintarForm();
+    abrirHoja($('hForm'), () => setTimeout(() => hojaF().classList.remove('hecho'), 400));
+    if (!m && !r) setTimeout(() => $('fImp').focus({ preventScroll: true }), 420);
+  }
+
+  function anchoImp() { const i = $('fImp'); $('fMedir').textContent = i.value || i.placeholder; i.style.width = ($('fMedir').offsetWidth + 4) + 'px'; }
+  const marcarF = (k, v) => qa(`#hForm [data-seg=${k}] button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+
+  function pintarForm() {
+    const tr = F.clase === 'transfer', ing = F.clase === 'ingreso', conj = !tr && F.de === 'conjunto', indiv = !tr && !conj, hoja = hojaF();
+    hoja.dataset.de = tr ? 'transfer' : F.de;
+    const que = tr ? 'transferencia' : ing ? 'ingreso' : 'gasto';
+    $('fTit').textContent = F.modo === 'clasificar' ? 'Clasificar aviso' : F.modo === 'editar' ? `Editar ${que}` : F.modo === 'regla' ? `Editar ${que} recurrente`
+      : `${tr ? 'Nueva' : 'Nuevo'} ${que}${F.rec ? ' recurrente' : ''}`;
+    marcarF('clase', F.clase); marcarF('de', F.de); marcarF('pag', F.pag); marcarF('reparto', F.reparto); marcarF('frec', F.frec); marcarF('hasta', F.hasta);
+    q('#hForm [data-seg=clase] [data-v=transfer]').hidden = F.modo === 'clasificar';
+    $('fSigno').hidden = !ing;
+    anchoImp();
+    // Tarjeta: de quién es, o quién envía a quién
+    $('fDe').hidden = tr; $('fTr').hidden = !tr;
+    if (tr) {
+      const de = F.envia, a = otra(de), card = p => p === PA ? 'var(--card-s)' : 'var(--card-i)';
+      $('fTrDe').innerHTML = `<i class="dot d-${esc(de)}"></i>${esc(de)}`; $('fTrA').innerHTML = `<i class="dot d-${esc(a)}"></i>${esc(a)}`;
+      hoja.style.setProperty('--tr-a', card(de)); hoja.style.setProperty('--tr-b', card(a));
+    }
+    $('fCatSec').hidden = tr;
+    if (!tr) pintarCats();
+    // Quién paga
+    $('fConj').hidden = !conj; $('fInd').hidden = !indiv; $('fTrS').hidden = !tr;
+    const imp = numES($('fImp').value);
+    if (conj) {
+      $('fAv').className = `av d-${F.pag}`; $('fAv').textContent = F.pag.charAt(0);
+      $('fResT').textContent = `${ing ? 'Lo cobró' : 'Pagó'} ${F.pag}, ${F.reparto === 'medias' ? 'a medias' : 'por importes'}`;
+      $('fLbPag').textContent = ing ? 'Quién lo ha cobrado' : 'Quién ha pagado';
+      q('#hForm [data-det]').setAttribute('aria-expanded', F.det); $('fDet').classList.toggle('on', F.det);
+      $('fSplit').hidden = F.reparto !== 'importes';
+      validarSplit();
+    }
+    if (indiv) {
+      const o = otra(F.de);
+      $('fOtroT').textContent = `${ing ? 'Lo cobró' : 'Lo pagó'} ${o}`;
+      $('fOtro').checked = F.otro;
+      $('fOtroMsg').hidden = !(F.otro && imp > 0);
+      $('fOtroMsg').textContent = ing ? `${o} le deberá ${eur(imp || 0)} a ${F.de}.` : `${F.de} le deberá ${eur(imp || 0)} a ${o}.`;
+    }
+    // Cuándo
+    qa('#hForm .chip[data-f]').forEach(c => c.classList.toggle('on', c.dataset.f === F.fecha));
+    $('fOtroDia').textContent = F.fecha === 'otro' && $('fFechaOtro').value ? fFecha(fechaSel()) : 'Otro día';
+    const rep = q('#hForm [data-rep]');
+    rep.hidden = F.modo !== 'nuevo';
+    rep.classList.toggle('on', F.rec); rep.setAttribute('aria-pressed', F.rec);
+    $('fRec').classList.toggle('on', F.rec);
+    $('fLbFecha').textContent = F.rec ? 'Desde cuándo' : 'Cuándo';
+    $('fCada').textContent = F.cada; $('fCadaUd').textContent = UDS[F.frec][F.cada === 1 ? 0 : 1];
+    $('fFin').hidden = F.hasta !== 'fecha'; $('fVecesF').hidden = F.hasta !== 'veces'; $('fVeces').textContent = F.veces;
+    if (F.rec) { const { txt, err } = resumenRec(); $('fRecRes').textContent = txt; $('fRecRes').classList.toggle('err', !!err); }
+    // Nota y pie
+    const nb = q('#hForm [data-nota]');
+    nb.classList.toggle('on', F.nota); nb.setAttribute('aria-pressed', F.nota); $('fNotaW').classList.toggle('on', F.nota);
+    const bo = q('#hForm [data-borrar]');
+    bo.hidden = F.modo !== 'editar' && F.modo !== 'clasificar';
+    bo.classList.toggle('seguro', F.borrar);
+    $('fGuardarT').textContent = F.guardando ? 'Guardando…' : F.modo === 'regla' ? 'Guardar cambios' : F.rec ? 'Crear recurrente'
+      : F.modo === 'editar' ? 'Guardar cambios' : F.modo === 'clasificar' ? 'Clasificar' : 'Guardar';
+    q('#hForm .guardar').disabled = F.guardando;
+    segs($('hForm'));
+  }
+
+  function pintarCats(expandido) {
+    const clase = F.clase === 'ingreso' ? 'ingreso' : 'gasto';
+    const lista = catsDe(D.categorias, F.de, clase);
+    if (F.cat && !lista.some(c => c.nombre === F.cat))
+      lista.push(D.categorias.find(c => c.nombre === F.cat && c.tipo === clase) || { nombre: F.cat, tipo: clase, icono: '🏷️' });
+    const { top, resto } = ordenCats(lista, usoCats(D.movimientos, F.de, Date.now()));
+    let vis = F.catsMas ? top.concat(resto) : top;
+    if (!F.catsMas && F.cat && !vis.some(c => c.nombre === F.cat)) vis = top.slice(0, 6).concat(lista.filter(c => c.nombre === F.cat));
+    $('fCats').innerHTML = vis.map(c => `<button type="button" class="cat-t ${c.nombre === F.cat ? 'on' : ''}" data-cat="${esc(c.nombre)}"><span class="e">${esc(c.icono || '🏷️')}</span><span class="n">${esc(c.nombre)}</span></button>`).join('') +
+      (resto.length ? `<button type="button" class="cat-t mas" data-mas>${svg(F.catsMas ? 'menos' : 'puntos')}<span class="n">${F.catsMas ? 'Menos' : 'Más'}</span></button>` : '') +
+      (!lista.length ? '<p class="nota-p" style="margin:0;grid-column:1/-1">No hay categorías. Créalas en Ajustes › Categorías.</p>' : '');
+    if (expandido && !REDUCIR) qa('#fCats > *').slice(7, -1).forEach((e, i) =>
+      e.animate([{ opacity: 0, transform: 'translateY(8px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 25, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  }
+
+  /** La regla tal como está en el formulario: { r } o { r, err }. */
+  function reglaForm() {
+    const inicio = diaISO(fechaSel());
+    const r = { frecuencia: F.frec, cada: F.cada, inicio, fin: '' };
+    if (F.hasta === 'fecha') {
+      r.fin = $('fFin').value;
+      if (!r.fin) return { r, err: 'Elige el último día en que se apunta.' };
+      if (r.fin < inicio) return { r, err: 'El último día es anterior al primero.' };
+    } else if (F.hasta === 'veces') { r.fin = ocurrencia(r, F.veces - 1); r.veces = F.veces; }
+    return { r };
+  }
+  /** Qué hará el recurrente: cuándo se apunta, lo que se apunta ya al guardar y las próximas fechas. */
+  function resumenRec() {
+    const { r, err } = reglaForm();
+    if (err) return { txt: err, err: true };
+    const hoyIso = diaISO(hoy);
+    let yaTocan = 0; const prox = [], pasadas = [];
+    for (let n = 0; n < 40000 && prox.length < 3; n++) {
+      const d = ocurrencia(r, n);
+      if (r.fin && d > r.fin) break;
+      if (d <= hoyIso) { if (d > F.recUltima) { yaTocan++; if (pasadas.length < 3) pasadas.push(d); } } else prox.push(d);
+    }
+    let t = `Se apuntará solo ${textoFrec(r)}`;
+    t += r.veces ? `, ${r.veces} veces (la última el ${fechaIso(r.fin)}).` : r.fin ? `, hasta el ${fechaIso(r.fin)}.` : ', sin fecha de fin.';
+    if (yaTocan) t += yaTocan === 1 ? ` Al guardar se apunta ya ${pasadas[0] === hoyIso ? 'la de hoy' : 'la del ' + fechaIso(pasadas[0])}.`
+      : ` Al guardar se apuntan ya ${yaTocan} (${pasadas.map(d => d === hoyIso ? 'hoy' : 'el ' + fechaIso(d)).join(', ')}${yaTocan > 3 ? '…' : ''}).`;
+    t += prox.length ? ` Próximas: ${prox.map(fechaIso).join(', ')}.` : ' Ya no quedan más fechas.';
+    return { txt: t, err: !yaTocan && !prox.length };
+  }
+
+  function validarSplit() {
+    const msg = $('fSplitMsg');
+    if (F.reparto !== 'importes') { msg.textContent = ''; return true; }
+    const t = numES($('fImp').value), a = numES($('fA').value), b = numES($('fB').value);
+    if (!(t > 0)) { msg.textContent = 'Pon primero el importe.'; return false; }
+    if (isNaN(a) || isNaN(b)) { msg.textContent = 'Escribe la parte de uno y la otra se completa sola.'; return false; }
+    const dif = r2(a + b - t);
+    msg.textContent = Math.abs(dif) >= 0.01 ? `Las partes suman ${eur(a + b)} y el total es ${eur(t)}.` : '';
+    return !msg.textContent;
+  }
+
+  function clicForm(ev) {
+    const t = ev.target, b = t.closest('button'), c = $('hForm');
+    if (t === q('.velo', c) || t.closest('[data-cerrar]')) return cerrarCapa();
+    if (!t.closest('[data-borrar]') && F.borrar) { F.borrar = false; pintarForm(); }
+    const seg = t.closest('[data-seg]');
+    if (seg && b && seg.contains(b)) {
+      const k = seg.dataset.seg, v = b.dataset.v;
+      if (k === 'clase') { if (F.clase !== v && v !== 'transfer' && F.clase !== 'transfer') F.cat = ''; F.clase = v; F.catsMas = false; }
+      if (k === 'de') { F.de = v; F.otro = false; F.catsMas = false; }
+      if (k === 'pag') F.pag = v;
+      if (k === 'reparto') {
+        F.reparto = v;
+        const imp = numES($('fImp').value);
+        if (v === 'importes' && !$('fA').value && imp > 0) { $('fA').value = fmtIn(r2(imp / 2)); $('fB').value = fmtIn(imp - r2(imp / 2)); }
+      }
+      if (k === 'frec') F.frec = v;
+      if (k === 'hasta') { F.hasta = v; if (v === 'fecha' && !$('fFin').value) { const d = fechaSel(); $('fFin').value = diaISO(new Date(d.getFullYear(), d.getMonth() + 6, d.getDate())); } }
+      pintarForm();
+      if (k === 'reparto' && v === 'importes') setTimeout(() => $('fA').select(), 60);
+      return;
+    }
+    const cat = t.closest('[data-cat]');
+    if (cat) {
+      F.cat = F.cat === cat.dataset.cat ? '' : cat.dataset.cat; pintarForm();
+      const nuevo = qa('#fCats [data-cat]').find(x => x.dataset.cat === cat.dataset.cat);
+      if (nuevo && F.cat && !REDUCIR) nuevo.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+      return;
+    }
+    if (t.closest('[data-mas]')) { F.catsMas = !F.catsMas; pintarCats(F.catsMas); return; }
+    if (t.closest('[data-det]')) { F.det = !F.det; pintarForm(); return; }
+    if (t.closest('[data-swap]')) {
+      F.envia = otra(F.envia); pintarForm();
+      if (!REDUCIR) q('#hForm [data-swap] svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 400, easing: 'cubic-bezier(.3,.9,.3,1)' });
+      return;
+    }
+    const ch = t.closest('.chip[data-f]');
+    if (ch) {
+      if (ch.dataset.f === 'otro') {
+        const i = $('fFechaOtro');
+        if (!i.value) i.value = diaISO(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 2));
+        try { i.showPicker(); } catch (e) { i.focus(); }
+      }
+      F.fecha = ch.dataset.f; pintarForm(); return;
+    }
+    if (t.closest('[data-rep]')) { F.rec = !F.rec; pintarForm(); return; }
+    const cada = t.closest('[data-cada]');
+    if (cada) { F.cada = Math.min(99, Math.max(1, F.cada + Number(cada.dataset.cada))); pintarForm(); return; }
+    const veces = t.closest('[data-veces]');
+    if (veces) { F.veces = Math.min(999, Math.max(2, F.veces + Number(veces.dataset.veces))); pintarForm(); return; }
+    if (t.closest('[data-nota]')) { F.nota = !F.nota; pintarForm(); if (F.nota) setTimeout(() => $('fNota').focus({ preventScroll: true }), 250); return; }
+    if (t.closest('[data-borrar]')) {
+      if (!F.borrar) { F.borrar = true; pintarForm(); return; }
+      const id = F.id;
+      cerrarCapa();
+      encolar({ op: 'borrar', id });
+      aviso('Movimiento borrado');
+    }
+  }
+
+  async function guardar() {
+    if (F.guardando) return;
+    const imp = Math.abs(numES($('fImp').value));
+    if (!(imp > 0)) {
+      const card = $('fCard'); card.classList.remove('sacude'); void card.offsetWidth; card.classList.add('sacude');
+      aviso('Pon el importe'); $('fImp').focus(); return;
+    }
+    const tr = F.clase === 'transfer', conj = !tr && F.de === 'conjunto';
+    if (conj && F.reparto === 'importes' && !validarSplit()) { F.det = true; pintarForm(); aviso('Revisa el reparto'); return; }
+    let g;
+    if (tr) g = { tipo: 'liquidacion', pagador: F.envia, parte_a: '' };
+    else if (conj) g = { tipo: 'comun', pagador: F.pag, parte_a: F.reparto === 'medias' ? 0.5 : numES($('fA').value) / imp };
+    else g = { tipo: F.otro ? 'otro' : 'personal', pagador: F.otro ? otra(F.de) : F.de, parte_a: '' };
+    Object.assign(g, { id: F.recId ? null : F.id, clase: tr ? 'gasto' : F.clase, importe: fmtIn(imp), fecha: diaISO(fechaSel()),
+      categoria: tr ? '' : F.cat, comercio: $('fConcepto').value.trim(), nota: F.nota ? $('fNota').value.trim() : '' });
+    if (F.rec) return guardarRecurrente(g);
+    if (!F.id) { g.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); g.ts = Date.now(); }
+    F.guardando = true;
+    hojaF().classList.add('hecho');
+    await espera(REDUCIR ? 0 : 520);
+    const modo = F.modo, id = String(g.id || g.cid), dt = fechaSel();
+    cerrarCapa();
+    await espera(REDUCIR ? 0 : 200);
+    // Se apunta al momento en el móvil y se sube por detrás (si no hay conexión, en cuanto vuelva)
+    encolar({ op: 'guardar', g });
+    const m = D.movimientos.find(x => String(x.id) === id);
+    const que = tr ? 'Transferencia guardada' : F.clase === 'ingreso' ? 'Ingreso guardado' : 'Gasto guardado';
+    const [k0, k1] = rangoInicio(), k = dt.getFullYear() * 12 + dt.getMonth();
+    let txt = modo === 'editar' ? 'Cambios guardados' : modo === 'clasificar' ? 'Aviso clasificado' : que;
+    if (k < k0 || k > k1) txt += ` en ${fFecha(dt, true)}`;
+    else if (m && !afecta(m, S.vista)) txt += ` en los de ${nombreVista(dueno(m))}`;
+    aviso(txt + (navigator.onLine ? '' : '. Se subirá al volver la conexión'));
+    resaltar(id, m);
+  }
+
+  /** La fila recién guardada entra y se ilumina un momento. */
+  function resaltar(id, m) {
+    const f = qa('#mLista .fila').find(x => x.dataset.id === id);
+    if (!f || REDUCIR) return;
+    const de = m ? (m.tipo === 'liquidacion' ? '' : dueno(m)) : '';
+    const c = !de ? 'var(--muted)' : de === 'conjunto' ? 'var(--conj)' : de === PA ? 'var(--sergio)' : 'var(--ines)';
+    f.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    f.animate([{ background: `color-mix(in srgb, ${c} 20%, var(--surface))` }, { background: `color-mix(in srgb, ${c} 20%, var(--surface))`, offset: .35 }, { background: 'var(--surface)' }], { duration: 1800, easing: 'ease-out' });
+  }
+
+  async function guardarRecurrente(g) {
+    const { r, err } = reglaForm();
+    if (err) { aviso(err); return; }
+    const editando = F.recId;
+    const op = Object.assign({}, g, { frecuencia: r.frecuencia, cada: r.cada, inicio: r.inicio, fin: r.fin },
+      { accion: editando ? 'editar' : 'crear', id: editando, rid: editando ? null : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+    delete op.fecha;
+    F.guardando = true; pintarForm();
+    try {
+      cargarServidor(await apiT('apiRecurrente', op));
+      hojaF().classList.add('hecho');
+      await espera(REDUCIR ? 0 : 520);
+      cerrarCapa(); repintar();
+      aviso(editando ? 'Recurrente actualizado' : 'Recurrente creado: se apuntará solo');
+    } catch (e) {
+      aviso(esDeRed(e) ? 'Para guardar un recurrente hace falta conexión' : 'No se pudo guardar: ' + (e.message || e));
+    } finally { F.guardando = false; pintarForm(); }
+  }
 
   // ───────── Cuadro de mando ─────────
   function montarCuadro() {
@@ -1417,7 +1805,7 @@
 
   // ───────── Arranque ─────────
   aplicarTema(false);
-  montarInicio(); montarLimite(); montarCuadro(); montarAjustes();
+  montarInicio(); montarLimite(); montarForm(); montarCuadro(); montarAjustes();
   if (!perfil()) $('elige').hidden = false;
   (async () => {
     // 1) Al instante: lo último guardado en el móvil (y lo que esté sin subir)
