@@ -2,7 +2,7 @@
 // Los datos NO pasan por aquí: la app los guarda ella misma (localStorage) y las llamadas
 // a Apps Script (otro dominio) van siempre directas a la red.
 // Al publicar una versión nueva basta con subir los archivos; si cambia esta lista, sube VERSION.
-const VERSION = 'gastos-v4';
+const VERSION = 'gastos-v5';
 const FUENTES = 'gastos-fuentes';   // la letra (Google Fonts): se guarda la primera vez y ya no cambia
 const ARCHIVOS = [
   './',
