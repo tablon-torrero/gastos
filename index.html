@@ -666,6 +666,10 @@
   /** ¿Tiene el mes k su propia fila de límite (aunque sea "sin límite")? Si no, hereda la anterior. */
   const limitePropio = (limites, v, k) => (limites || []).some(l => l.vista === v && kDe(l.desde) === k);
 
+  /** Primer mes en que la vista v tiene algún gasto o ingreso suyo (khoy si no tiene ninguno). */
+  const primerMes = (movs, v, khoy) => movs.reduce((k, m) =>
+    REPARTIDOS.indexOf(m.tipo) !== -1 && parte(m, v) > 0.004 ? Math.min(k, m._k) : k, khoy);
+
   /** Años con datos (del más nuevo al más antiguo) y sus meses, del más reciente hacia atrás, de k0 a khoy. */
   function aniosLimite(k0, khoy) {
     const r = [];
@@ -760,7 +764,7 @@
     return [...o.values()].sort((a, b) => b.v - a.v);
   }
 
-  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, limitePropio, aniosLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, limitePropio, primerMes, aniosLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
     pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe };
   // ===== FIN LÓGICA =====
 
@@ -1418,7 +1422,7 @@
 
   function pintarAniosLimite() {
     const v = S.vista, abiertos = qa('#lAnios .l-anio.abierto').map(x => x.dataset.anio);
-    $('lAnios').innerHTML = aniosLimite(kMin(), KHOY).map(({ anio, meses }) => {
+    $('lAnios').innerHTML = aniosLimite(primerMes(D.movimientos, v, KHOY), KHOY).map(({ anio, meses }) => {
       const ab = abiertos.indexOf(String(anio)) !== -1;
       return `<div class="l-anio${ab ? ' abierto' : ''}" data-anio="${anio}">
       <button class="l-a" type="button" aria-expanded="${ab}"><span class="num">${anio}</span>${svg('chev', 'stroke-width="2.2"')}</button>
