@@ -584,12 +584,275 @@
   #pAjustes .rec .t .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #pAjustes .rec .tag { flex: none; }
   #pAjustes .bloque.suelto, #pAjustes .bloque.suelto .b-body > div { overflow: visible; }
+  /* ===== BOLSA CSS ===== */
+  #pBolsa { --up: #16a35f; --down: #d6453f; --amb: #d08a12; --azul: #3a72e0; --ca: #6a4ff0; --cb: #e8920c; }
+  [data-tema=oscuro] #pBolsa { --up: #23a866; --down: #e0524a; --amb: #e8a634; --azul: #5b8df0; --ca: #9a85ff; --cb: #f5a93a; }
+/* Bolsa: CSS de diseno/bolsa-maqueta/plantilla.html acotado por #pBolsa (lo genera portar.js) */
+
+
+
+
+  :where(#pBolsa) :where(button, #pBolsa select, #pBolsa input) { font: inherit; color: inherit; }
+
+  #pBolsa .pant { --tc: var(--card-s); --acc: var(--sergio); padding: 14px 16px 40px; font-variant-numeric: tabular-nums; transition: --tc .6s ease; }
+  #pBolsa .pant[data-v="Inés"] { --tc: var(--card-i); --acc: var(--ines); }
+  #pBolsa .pant[data-v="Los dos"] { --tc: var(--card-c); --acc: var(--conj); }
+  #pBolsa .sube { color: var(--pos); } #pBolsa .baja { color: var(--peligro); } #pBolsa .plano { color: var(--muted); }
+  #pBolsa .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  #pBolsa .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #pBolsa .persona { position: relative; }
+  #pBolsa .persona select { appearance: none; -webkit-appearance: none; height: 38px; padding: 0 34px 0 28px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    box-shadow: var(--sh-ctrl); font-weight: 600; font-size: 14px; cursor: pointer; }
+  #pBolsa .persona .dot { position: absolute; left: 12px; top: 15px; pointer-events: none; background: var(--acc); transition: background .4s; }
+  #pBolsa .persona svg { position: absolute; right: 10px; top: 11px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  #pBolsa .top-d { display: flex; align-items: center; gap: 8px; }
+  #pBolsa .hora { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); padding: 0 4px; white-space: nowrap; }
+  #pBolsa .ico { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl); display: grid; place-items: center;
+    padding: 0; cursor: pointer; color: var(--ink); flex: none; transition: transform .15s var(--ease); }
+  #pBolsa .ico:active { transform: scale(.92); }
+  #pBolsa .ico svg { width: 18px; height: 18px; }
+  #pBolsa .ico.mas { background: var(--acc); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--acc) 70%, transparent); }
+
+  #pBolsa .sec { margin-top: 20px; }
+  #pBolsa .m-head { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 10px; min-height: 36px; }
+  #pBolsa .m-head h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+  #pBolsa .sub { font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 1px; }
+  #pBolsa .ayuda { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 22px; padding: 0; cursor: pointer; flex: none; }
+  [data-tema=oscuro] #pBolsa .ayuda { background: var(--thumb); }
+  #pBolsa .filtro { position: relative; width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl);
+    display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--ink2); transition: transform .15s var(--ease); flex: none; }
+  #pBolsa .filtro:active { transform: scale(.92); }
+  #pBolsa .filtro svg { width: 18px; height: 18px; }
+  #pBolsa .tarj { position: relative; background: var(--surface); border-radius: 20px; box-shadow: var(--sh-panel); padding: 12px; }
+
+  /* Menús tras un icono */
+  #pBolsa .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: 244px; max-height: 430px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 6px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--sh-flota);
+    transform-origin: top right; opacity: 0; transform: scale(.9) translateY(-6px); pointer-events: none; transition: opacity .18s, transform .28s var(--ease); }
+  #pBolsa .menu.izq { right: auto; left: 0; transform-origin: top left; }
+  #pBolsa .menu.on { opacity: 1; transform: none; pointer-events: auto; }
+  #pBolsa .menu .mt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); padding: 6px 10px 4px; }
+  #pBolsa .menu button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; font-size: 14.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s; }
+  #pBolsa .menu button:hover { background: var(--soft); }
+  #pBolsa .menu button .ok { margin-left: auto; width: 18px; height: 18px; color: var(--ink); opacity: 0; transition: opacity .15s; flex: none; }
+  #pBolsa .menu button.on { font-weight: 600; }
+  #pBolsa .menu button.on .ok { opacity: 1; }
+  #pBolsa .menu .sep { height: 6px; }
+
+  /* Tendencia */
+  #pBolsa .tend svg.graf { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  #pBolsa .tend.zoom-on svg.graf { touch-action: none; cursor: grab; }
+  #pBolsa .tend .ql { font-size: 11.5px; font-weight: 700; cursor: pointer; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  #pBolsa .tend .lab { font-size: 10.5px; font-weight: 600; fill: var(--ink2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+  #pBolsa .tend .pt.tuyo .lab { font-weight: 700; fill: var(--ink); }
+  #pBolsa .tend .head circle { stroke: var(--surface); stroke-width: 2; }
+  #pBolsa .tend .pt.tuyo .head circle { fill: var(--surface) !important; stroke: var(--o); stroke-width: 3; }
+  #pBolsa .tend .pt { cursor: pointer; transition: opacity .3s; }
+  #pBolsa .tend.hay-sel .pt:not(.sel) { opacity: .16; }
+  #pBolsa .tend .colita line { stroke-width: 2.2; stroke-linecap: round; }
+  #pBolsa .tend-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #pBolsa .play { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: var(--surface); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .15s var(--ease); }
+  #pBolsa .play:active { transform: scale(.92); }
+  #pBolsa .tend-ctrl input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
+  #pBolsa .tend-ctrl .cuando { font-size: 13px; font-weight: 600; min-width: 84px; text-align: right; white-space: nowrap; }
+  #pBolsa .vacio { padding: 26px 12px; text-align: center; color: var(--muted); font-size: 14px; line-height: 20px; }
+
+  /* Cajas de filtro (ojo, reloj, balanza, check) */
+  #pBolsa .t-head { margin-bottom: 0; }
+  #pBolsa .t-sub { margin: 0 2px 10px; }
+  #pBolsa .cajas { display: flex; gap: 6px; }
+  #pBolsa .caja { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl); display: grid; place-items: center;
+    padding: 0; cursor: pointer; color: var(--ink2); transition: transform .15s var(--ease), background .25s, color .25s, border-color .25s; }
+  #pBolsa .caja:active { transform: scale(.92); }
+  #pBolsa .caja svg { width: 19px; height: 19px; }
+  #pBolsa .caja.activa { background: color-mix(in srgb, var(--acc) 13%, var(--surface)); border-color: color-mix(in srgb, var(--acc) 35%, var(--line)); color: var(--acc); }
+  #pBolsa .caja:disabled { opacity: .35; cursor: default; }
+
+  /* Gráfica con zoom a la derecha */
+  #pBolsa .t-graf { display: flex; gap: 6px; align-items: stretch; }
+  #pBolsa .t-svg { position: relative; flex: 1; min-width: 0; border-radius: 12px; overflow: hidden; }
+  #pBolsa .zoom { width: 34px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #pBolsa .z-b { width: 30px; height: 30px; border-radius: 10px; border: 0; background: var(--soft); color: var(--ink2); font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; flex: none; }
+  #pBolsa .z-b:active { transform: scale(.92); }
+  #pBolsa .z-track { position: relative; flex: 1; width: 30px; cursor: ns-resize; touch-action: none; }
+  #pBolsa .z-track::before { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 4px; margin-left: -2px; border-radius: 99px; background: var(--soft); }
+  #pBolsa .z-fill { position: absolute; left: 50%; bottom: 6px; width: 4px; margin-left: -2px; border-radius: 99px; background: var(--acc); }
+  #pBolsa .z-thumb { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 0 0 1px var(--line); }
+  #pBolsa .z-pista { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 10px; border-radius: 99px; background: var(--ink); color: var(--surface);
+    font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #pBolsa .z-pista.on { opacity: .92; }
+
+  /* Alternativas plegadas bajo cada posición */
+  #pBolsa .alt-h { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(30px, .8fr) 62px 18px; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent;
+    padding: 9px 6px; border-radius: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+  #pBolsa .alt-h:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+  #pBolsa .alt-h .nm { min-width: 0; }
+  #pBolsa .alt-h .nm b { display: block; font-size: 14.5px; line-height: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .alt-h .nm small { display: block; font-size: 11.5px; line-height: 15px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .alt-h .pc { text-align: right; font-weight: 700; font-size: 13.5px; }
+  #pBolsa .alt-h .chev { width: 18px; height: 18px; color: var(--muted); transition: transform .35s var(--ease); }
+  #pBolsa .grupo-alt.on .alt-h { background: color-mix(in srgb, var(--acc) 9%, transparent); }
+  #pBolsa .grupo-alt.on .alt-h .chev { transform: rotate(180deg); }
+  #pBolsa .grupo-alt.on .pleg-c { grid-template-rows: 1fr; }
+  #pBolsa .grupo-alt .pleg-c > div { padding-left: 10px; }
+
+  /* Lo mejor y lo peor */
+  #pBolsa .fl-t { font-size: 12px; line-height: 16px; font-weight: 600; margin: 2px 6px 4px; }
+  #pBolsa .fl-nota { margin: 2px 6px 8px; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+  #pBolsa .fl-t.mejor { color: var(--pos); } #pBolsa .fl-t.peor { color: var(--peligro); margin-top: 8px; }
+  #pBolsa .fl-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(36px, 1fr) 66px; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 7px 6px; border-radius: 10px;
+    cursor: pointer; text-align: left; transition: background .2s; }
+  #pBolsa .fl-row:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+  #pBolsa .fl-row .nm { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .fl-row .nm small { display: block; font-size: 11.5px; line-height: 14px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .fl-row .pc { text-align: right; font-weight: 700; font-size: 13.5px; }
+  #pBolsa .fl-row.mejora .pc::after { content: ''; }
+  #pBolsa .fl-bar { position: relative; height: 9px; }
+  #pBolsa .fl-bar i { position: absolute; top: 0; height: 100%; border-radius: 99px; }
+  #pBolsa .ver-todo { display: block; width: 100%; border: 0; background: transparent; padding: 10px; font-weight: 600; font-size: 13.5px; color: var(--acc); cursor: pointer; }
+  #pBolsa .grupo-alt { margin-top: 6px; }
+  #pBolsa .grupo-alt + .grupo-alt { margin-top: 2px; }
+  #pBolsa .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; line-height: 16px; font-weight: 600; background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--pos); vertical-align: 1px; }
+
+  /* Análisis */
+  #pBolsa .ana p { margin: 0 0 8px; font-size: 14.5px; line-height: 21px; color: var(--ink); }
+  #pBolsa .ana p b { font-weight: 600; }
+  #pBolsa .aprende { margin-top: 10px; padding: 11px 13px 12px; border-radius: 14px; background: color-mix(in srgb, var(--azul) 9%, var(--surface)); }
+  #pBolsa .aprende .t { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--azul); margin-bottom: 3px; }
+  #pBolsa .aprende .t svg { width: 15px; height: 15px; }
+  #pBolsa .aprende p { margin: 0; font-size: 13.5px; line-height: 19px; color: var(--ink2); }
+
+  /* Detalle de lo tocado */
+  #pBolsa .sel-h { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--surface); box-shadow: var(--sh-panel); animation: bAparece .35s var(--ease) both; }
+  #pBolsa .sel-h .nm { flex: 1; min-width: 0; }
+  #pBolsa .sel-h .nm b { display: block; font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .sel-h .nm span { font-size: 12.5px; color: var(--muted); }
+  #pBolsa .sel-h .pc { font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+  #pBolsa .cerrar { width: 32px; height: 32px; border-radius: 10px; border: 0; background: var(--soft); color: var(--ink2); display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+  #pBolsa .quees { margin-top: 10px; padding: 11px 13px; border-radius: 14px; background: var(--soft); font-size: 13.5px; line-height: 19px; color: var(--ink2); animation: bAparece .35s var(--ease) both; }
+  #pBolsa .quees b { color: var(--ink); font-weight: 600; }
+  @keyframes bAparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Tu cartera */
+  #pBolsa .hero { position: relative; color: #fff; border-radius: 22px; padding: 16px 16px 14px;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.13), transparent 55%), var(--tc);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 12px 28px -10px color-mix(in srgb, var(--tc) 55%, transparent); }
+  #pBolsa .hero .lbl { font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255,255,255,.76); }
+  #pBolsa .hero .num { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.035em; margin: 6px 0 12px; white-space: nowrap; }
+  #pBolsa .hero .num .dec { font-size: .5em; font-weight: 600; color: rgba(255,255,255,.7); }
+  #pBolsa .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  #pBolsa .cmp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.14); font-size: 12.5px; line-height: 17px; font-weight: 500; color: rgba(255,255,255,.94); }
+  #pBolsa .cmp b { font-weight: 700; }
+  #pBolsa .pos-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; border: 0; background: transparent; padding: 10px 8px; border-radius: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+  #pBolsa .pos-row:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+  #pBolsa .pos-row .nm { font-weight: 600; display: flex; align-items: center; gap: 7px; min-width: 0; }
+  #pBolsa .pos-row .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pBolsa .pos-row .v { text-align: right; font-weight: 600; }
+  #pBolsa .pos-row .s1 { font-size: 12.5px; line-height: 16px; color: var(--muted); }
+  #pBolsa .pos-row .s2 { font-size: 12.5px; line-height: 16px; text-align: right; font-weight: 600; }
+
+  /* Plegables (duelo) */
+  #pBolsa .pleg-h { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: var(--surface); box-shadow: var(--sh-panel); border-radius: 18px; padding: 13px 14px 13px 16px; cursor: pointer; text-align: left; }
+  #pBolsa .pleg-h .tx { flex: 1; min-width: 0; }
+  #pBolsa .pleg-h b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+  #pBolsa .pleg-h span { display: block; font-size: 12.5px; line-height: 17px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .pleg-h .chev { width: 20px; height: 20px; color: var(--muted); transition: transform .35s var(--ease); flex: none; }
+  #pBolsa .pleg.on .pleg-h { border-radius: 18px 18px 0 0; box-shadow: none; }
+  #pBolsa .pleg.on .pleg-h .chev { transform: rotate(180deg); }
+  #pBolsa .pleg-c { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease); }
+  #pBolsa .pleg.on .pleg-c { grid-template-rows: 1fr; }
+  #pBolsa .pleg-c > div { overflow: hidden; }
+  #pBolsa .pleg.on { border-radius: 18px; box-shadow: var(--sh-panel); background: var(--surface); }
+  #pBolsa .pleg-in { padding: 0 12px 14px; }
+  #pBolsa .pleg-h .ayuda { margin-right: 2px; }
+  #pBolsa .pleg .n-chips { margin: 0 -12px 6px; padding: 0 12px; }
+  #pBolsa .pleg .ana p:first-child { margin-top: 2px; }
+  #pBolsa .motivo { margin: 0 4px 12px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--amb) 14%, var(--surface)); font-size: 13px; line-height: 18px; color: var(--ink2); }
+
+  /* Duelo */
+  #pBolsa .du-pills { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: center; }
+  #pBolsa .du-w { position: relative; min-width: 0; }
+  #pBolsa .du-p { width: 100%; border: 0; border-radius: 14px; background: var(--soft); padding: 8px 10px 9px; text-align: left; cursor: pointer; }
+  #pBolsa .du-p .nm { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink2); white-space: nowrap; overflow: hidden; }
+  #pBolsa .du-p .nm i { width: 10px; height: 10px; border-radius: 3px; flex: none; background: var(--c); }
+  #pBolsa .du-p .nm em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+  #pBolsa .du-p .nm svg { flex: none; color: var(--muted); }
+  #pBolsa .du-p .pc { display: block; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; margin-top: 1px; }
+  #pBolsa .swap { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  #pBolsa .du-per { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+  #pBolsa .du-per button { border: 0; background: transparent; padding: 4px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  #pBolsa .du-per button.on { background: var(--soft); color: var(--ink); }
+  #pBolsa .du-g { position: relative; margin-top: 10px; touch-action: pan-y; cursor: crosshair; }
+  #pBolsa .du-g svg { display: block; width: 100%; height: 140px; overflow: visible; }
+  #pBolsa .du-g .l { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  #pBolsa .du-g .cero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+  #pBolsa .du-g .cero-t { font-size: 10.5px; fill: var(--muted); }
+  #pBolsa .du-g .cur { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+  #pBolsa .du-tip { position: absolute; top: -4px; left: 0; transform: translate(-50%, 0); padding: 5px 9px; border-radius: 10px; background: var(--ink); color: var(--surface);
+    font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+  #pBolsa .du-tip.on { opacity: 1; }
+  #pBolsa .du-tip small { display: block; font-size: 11px; font-weight: 500; opacity: .7; }
+  #pBolsa .du-tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin: 0 4px 0 0; }
+  #pBolsa .contra { margin: 12px 2px 0; font-size: 13.5px; line-height: 19px; color: var(--ink2); }
+  #pBolsa .contra b { color: var(--ink); }
+
+  /* Noticias */
+  #pBolsa .n-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 10px; padding: 0 16px; }
+  #pBolsa .n-chips::-webkit-scrollbar { display: none; }
+  #pBolsa .n-chips button { flex: none; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+  #pBolsa .n-chips button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  #pBolsa .noti { display: block; padding: 11px 12px; border-radius: 14px; text-decoration: none; color: inherit; transition: background .2s; }
+  #pBolsa .noti:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+  #pBolsa .noti b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; line-height: 20px; font-weight: 600; }
+  #pBolsa .noti span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+  #pBolsa .noti span i { font-style: normal; font-weight: 600; color: var(--acc); }
+
+  /* Hojas (nueva posición y explicaciones) */
+  #pBolsa .velo { position: absolute; inset: 0; z-index: 20; background: rgba(10,12,18,.38); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #pBolsa .velo.on { opacity: 1; pointer-events: auto; }
+  #pBolsa .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 26px 26px 0 0;
+    padding: 10px 18px 26px; transform: translateY(102%); transition: transform .38s var(--ease); font: 15px/20px var(--font); box-shadow: 0 -12px 40px -12px rgba(0,0,0,.3); }
+  #pBolsa .hoja.on { transform: none; }
+  #pBolsa .hoja .asa { width: 38px; height: 5px; border-radius: 99px; background: var(--line); margin: 0 auto 12px; }
+  #pBolsa .hoja h4 { margin: 0 0 10px; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; }
+  #pBolsa .hoja p { margin: 0 0 10px; font-size: 14.5px; line-height: 21px; color: var(--ink2); }
+  #pBolsa .hoja p b { color: var(--ink); }
+  #pBolsa .zonas { display: grid; gap: 8px; margin: 4px 0 12px; }
+  #pBolsa .zonas div { padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 19px; color: var(--ink2); background: color-mix(in srgb, var(--z) 11%, var(--surface)); }
+  #pBolsa .zonas b { color: var(--z); }
+  #pBolsa .campo { display: block; margin-bottom: 12px; }
+  #pBolsa .campo > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0 2px 5px; }
+  #pBolsa .campo input { width: 100%; height: 46px; border-radius: 13px; border: 1px solid var(--line); background: var(--soft); padding: 0 14px; font-size: 16px; font-weight: 600; outline: none; }
+  #pBolsa .campo input:focus { border-color: var(--acc); background: var(--surface); }
+  #pBolsa .campo .ayudita { display: block; margin: 5px 2px 0; font-size: 12.5px; line-height: 17px; color: var(--muted); min-height: 17px; }
+  #pBolsa .campo .ayudita.ok { color: var(--pos); font-weight: 600; }
+  #pBolsa .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #pBolsa .seg { position: relative; display: flex; background: var(--soft); border-radius: 12px; padding: 3px; margin-bottom: 14px; }
+  #pBolsa .seg button { flex: 1; border: 0; background: transparent; padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; transition: background .25s, color .25s; }
+  #pBolsa .seg button.on { background: var(--thumb); color: var(--ink); box-shadow: 0 1px 2px rgba(18,22,33,.08), 0 3px 8px -3px rgba(18,22,33,.14); }
+  #pBolsa .btns { display: flex; gap: 8px; margin-top: 6px; }
+  #pBolsa .btn { flex: 1; height: 48px; border-radius: 14px; border: 0; font-weight: 700; font-size: 15.5px; cursor: pointer; }
+  #pBolsa .btn.pri { background: var(--acc); color: #fff; }
+  #pBolsa .btn.pri:disabled { opacity: .4; cursor: default; }
+  #pBolsa .btn.sec { background: var(--soft); color: var(--peligro); flex: 0 0 auto; padding: 0 18px; }
+  #pBolsa .btn.neutro { background: var(--soft); color: var(--ink); }
+
+  /* En la app, el panel es lo que se desplaza y las hojas van sobre toda la pantalla */
+  #pBolsa .velo { position: fixed; z-index: 40; }
+  #pBolsa .hoja { position: fixed; z-index: 41; max-width: 560px; margin: 0 auto; max-height: 88vh; padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  #pBolsa .pant { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  #pBolsa .hoja { --acc: var(--sergio); }
+  #pBolsa .hoja[data-v="Inés"] { --acc: var(--ines); }
+  #pBolsa .top-d .hora { max-width: 150px; text-align: right; }
+  /* ===== FIN BOLSA CSS ===== */
 </style>
 </head>
 <body>
 <main id="inicio"></main>
 <section class="panel" id="pCuadro" aria-label="Cuadro de mando"></section>
 <section class="panel" id="pAjustes" aria-label="Ajustes"></section>
+<section class="panel" id="pBolsa" aria-label="Bolsa"></section>
 <div id="hLim"></div>
 <div id="hForm"></div>
 <div id="hCat"></div>
@@ -764,8 +1027,35 @@
     return [...o.values()].sort((a, b) => b.v - a.v);
   }
 
+  // ───── Bolsa ─────
+  // Nombre de Yahoo sin la forma jurídica («Micron Technology, Inc.» → «Micron Technology») y sin todo en mayúsculas
+  function limpiaNombre(n) {
+    let s = String(n == null ? '' : n).trim();
+    for (let i = 0; i < 3; i++) s = s.replace(/,?\s+(Inc\.?|Incorporated|Corporation|Corp\.?|Co\.?,? ?Ltd\.?|Company|Ltd\.?|Limited|S\.A\.?|SA|SE|AG|N\.V\.|NV|plc|PLC|Holdings?|Group|Companies|New|Class [AB]|\(The\)|Co\.)$/i, '').trim();
+    if (s === s.toUpperCase() && /[A-Z]{3}/.test(s) && /\s/.test(s)) s = s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    return s;
+  }
+  // Cambio frente al euro de una moneda: {s: símbolo de Yahoo, div}. Las bolsas de Londres dan peniques (GBp): entre 100
+  function fxDe(cur) {
+    cur = String(cur || '');
+    if (cur === 'GBp' || cur === 'GBX') return { s: 'EURGBP=X', div: 100 };
+    return /^[A-Z]{3}$/.test(cur) && cur !== 'EUR' ? { s: 'EUR' + cur + '=X', div: 1 } : null;
+  }
+  // Nombre corto para la pantalla: un ETF, «ETF» y lo que copia; lo demás, recortado
+  function nombreCorto(n, tipo) {
+    let s = String(n || '').trim();
+    if (/ETF|MUTUALFUND/i.test(tipo || '') || /\bETF\b|UCITS/.test(s)) {
+      s = s.replace(/\b(iShares|Vanguard|Xtrackers|Amundi|SPDR|Invesco|Lyxor|VanEck|WisdomTree|HSBC|UBS|Franklin|JPMorgan|Core|VII|plc|UCITS|ETF|Index|Fund|Accumulating|Distributing|Acc|Dist|USD|EUR|GBP)\b|\(([A-Za-z]{2,4}|Acc|Dist)\)|\(\s*\)/gi, ' ')
+        .replace(/[|·-]\s*$/, '').replace(/\s+/g, ' ').trim();
+      s = 'ETF ' + s;
+    }
+    return s.length > 26 ? s.slice(0, 25).trim() + '…' : s;
+  }
+  // Participaciones que se tienen con ese importe y ese precio medio
+  const participaciones = (imp, pm) => imp > 0 && pm > 0 ? Math.round(imp / pm * 1e4) / 1e4 : 0;
+
   const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, limitePropio, primerMes, aniosLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
-    pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe };
+    pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones };
   // ===== FIN LÓGICA =====
 
 
@@ -1020,6 +1310,7 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="m6 9 6 6 6-6"/>', mas: '<path d="M12 5v14M5 12h14"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     dash: '<path d="M4 20h16M7 16V9M11 16V4M15 16v-6M19 16v-3"/>',
+    bolsa: '<path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/>',
     lim: '<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 14 3.5-4.5"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/>',
     filtro: '<path d="M4 7h16M7 12h10M10 17h4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     ord: '<path d="M4 6h16M4 12h11M4 18h6"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -1123,7 +1414,7 @@
     requestAnimationFrame(() => segs($(id)));
     abrirCapa(() => { $(id).classList.remove('on'); panel = null; $('inicio').inert = false; pintarInicio(); });
   }
-  function pintarPanel(id) { if (id === 'pCuadro') pintarCuadro(); else pintarAjustes(); }
+  function pintarPanel(id) { if (id === 'pCuadro') pintarCuadro(); else if (id === 'pBolsa') Bolsa.pintar(); else pintarAjustes(); }
 
   /** Abre una hoja (velo + hoja) dentro de su contenedor. */
   function abrirHoja(cont, alCerrar) {
@@ -1175,6 +1466,7 @@
     <button type="button" data-ir="pAjustes" aria-label="Ajustes">${svg('gear', 'stroke-width="1.8"')}</button>
     <button type="button" class="mas" data-nuevo aria-label="Añadir gasto o ingreso">${svg('mas', 'stroke-width="2.2"')}</button>
     <button type="button" data-ir="pCuadro" aria-label="Cuadro de mando">${svg('dash', 'stroke-width="1.8"')}</button>
+    <button type="button" data-ir="pBolsa" aria-label="Bolsa">${svg('bolsa', 'stroke-width="1.8"')}</button>
   </nav>
 </div>`;
     const ini = $('inicio');
@@ -2396,6 +2688,893 @@
     repintar();
   });
 
+  // ===== BOLSA =====
+  // Pantalla Bolsa: código de diseno/bolsa-maqueta/plantilla.html adaptado por portar.js (no editar a mano: cambia la maqueta o portar.js).
+  // Datos de mercado de Yahoo y titulares de Google Noticias a través de Apps Script (apiBolsa, apiBolsaNoticias); posiciones en la hoja (apiPosicion).
+  const BOLSA_CATALOGO = {"sectores":[["XLK","Tecnología",["NVDA","AAPL","MSFT","AVGO","ORCL","AMD","PLTR","CSCO","IBM","CRM","MU","INTC"]],["XLF","Financiero",["BRK-B","JPM","V","MA","BAC","WFC","GS","MS","AXP"]],["XLY","Consumo cíclico",["AMZN","TSLA","HD","MCD","BKNG","TJX","LOW","SBUX","NKE"]],["XLC","Comunicación",["META","GOOGL","NFLX","TMUS","DIS","VZ","T","CMCSA","EA"]],["XLV","Salud",["LLY","JNJ","ABBV","UNH","MRK","ABT","TMO","ISRG","AMGN"]],["XLI","Industria",["GE","CAT","RTX","UBER","HON","BA","UNP","DE","LMT"]],["XLP","Consumo básico",["WMT","COST","PG","KO","PM","PEP","MDLZ","MO","CL"]],["XLE","Energía",["XOM","CVX","COP","WMB","EOG","SLB","KMI","PSX","MPC"]],["XLU","Eléctricas",["NEE","SO","CEG","DUK","VST","AEP","SRE","D"]],["XLRE","Inmobiliario",["PLD","AMT","WELL","EQIX","SPG","O","DLR","PSA"]],["XLB","Materiales",["LIN","SHW","NEM","ECL","APD","FCX","CTVA","NUE"]]],"temas":[["SMH","Chips (IA)",["NVDA","TSM","AVGO","AMD","MU","ASML","QCOM","INTC","TXN","AMAT"]],["IGV","Software",["MSFT","ORCL","CRM","PLTR","ADBE","NOW","INTU","PANW"]],["^RUT","Empresas pequeñas",null],["GLD","Oro",null],["TLT","Bonos EE. UU.",null],["BTC-USD","Bitcoin",null],["CL=F","Petróleo",null],["DX-Y.NYB","Dólar",null]],"indices":[["^GSPC","S&P 500",["NVDA","AAPL","MSFT","AMZN","GOOGL","META","AVGO","TSLA","BRK-B","JPM","LLY","V","WMT","ORCL","MA","XOM","NFLX","COST","JNJ","PLTR"]],["^NDX","Nasdaq 100",["NVDA","AAPL","MSFT","AMZN","AVGO","META","GOOGL","TSLA","NFLX","COST","PLTR","AMD","CSCO","TMUS","MU","ASML"]],["^DJI","Dow Jones",["GS","MSFT","HD","CAT","SHW","V","UNH","AXP","JPM","MCD","AMGN","TRV","CRM","IBM","AAPL"]],["^RUT","Russell 2000",null],["URTH","MSCI World",["NVDA","AAPL","MSFT","AMZN","GOOGL","META","AVGO","TSLA","JPM","ASML","LLY","V","NESN.SW","SAP.DE"]],["EEM","Emergentes",["TSM","0700.HK","005930.KS","BABA","000660.KS","RELIANCE.NS","HDFCBANK.NS","PDD","2454.TW","INFY"]],["^STOXX50E","Euro Stoxx 50",["ASML.AS","SAP.DE","MC.PA","SIE.DE","TTE.PA","ALV.DE","SAN.PA","OR.PA","SU.PA","AIR.PA","SAN.MC","IBE.MC","ITX.MC","BNP.PA","RMS.PA"]],["^GDAXI","DAX",["SAP.DE","SIE.DE","ALV.DE","DTE.DE","AIR.DE","RHM.DE","MUV2.DE","SHL.DE","DBK.DE","IFX.DE","MBG.DE","BMW.DE","BAS.DE","ENR.DE","DB1.DE"]],["^IBEX","IBEX 35",["SAN.MC","ITX.MC","IBE.MC","BBVA.MC","CABK.MC","AMS.MC","FER.MC","CLNX.MC","TEF.MC","AENA.MC","REP.MC","ELE.MC","SAB.MC","BKT.MC","ACS.MC","NTGY.MC","IAG.MC","RED.MC","MAP.MC","ENG.MC","GRF.MC","ANA.MC","ACX.MC","MRL.MC","COL.MC","IDR.MC","FDR.MC","LOG.MC","MTS.MC","PUIG.MC","ROVI.MC","SCYR.MC","SLR.MC","UNI.MC","ANE.MC"]],["^N225","Nikkei 225",["9983.T","8035.T","9984.T","6857.T","7203.T","6758.T","4063.T","9433.T","6367.T","6954.T"]]],"paises":[["EE. UU.",["^GSPC","^NDX","^DJI","^RUT"]],["España",["^IBEX"]],["Alemania",["^GDAXI","^MDAXI"]],["Francia",["^FCHI"]],["Reino Unido",["^FTSE"]],["Italia",["FTSEMIB.MI"]],["Países Bajos",["^AEX"]],["Suiza",["^SSMI"]],["Japón",["^N225"]],["China",["000001.SS","^HSI"]],["India",["^NSEI","^BSESN"]],["Corea del Sur",["^KS11"]],["Taiwán",["^TWII"]],["Brasil",["^BVSP"]],["Canadá",["^GSPTSE"]],["México",["^MXX"]],["Australia",["^AXJO"]]],"nombresIndices":{"^MDAXI":"MDAX","^FCHI":"CAC 40","^FTSE":"FTSE 100","FTSEMIB.MI":"FTSE MIB","^AEX":"AEX","^SSMI":"SMI","000001.SS":"Shanghái","^HSI":"Hang Seng","^NSEI":"Nifty 50","^BSESN":"Sensex","^KS11":"KOSPI","^TWII":"Taiex","^BVSP":"Bovespa","^GSPTSE":"TSX","^MXX":"IPC","^AXJO":"ASX 200"},"comparar":[["^GSPC","S&P 500"],["URTH","MSCI World"],["^NDX","Nasdaq 100"],["^STOXX50E","Euro Stoxx 50"],["^IBEX","IBEX 35"],["^GDAXI","DAX"],["EEM","Emergentes"]],"alternativas":{"MU":["000660.KS","005930.KS","WDC","SMH"],"NVDA":["AMD","AVGO","TSM","SMH"],"SXR8.DE":["IWDA.AS","VWCE.DE","EQQQ.DE","IS3N.DE"]},"nombresAlt":{"000660.KS":"SK Hynix","005930.KS":"Samsung","WDC":"Western Digital","AMD":"AMD","AVGO":"Broadcom","TSM":"TSMC","IWDA.AS":"MSCI World","VWCE.DE":"FTSE All-World","EQQQ.DE":"Nasdaq 100","IS3N.DE":"ETF Emergentes","MU":"Micron","NVDA":"Nvidia","SXR8.DE":"ETF S&P 500"},"nombresC":{"IBM":"IBM","BKNG":"Booking","CEG":"Constellation Energy","AEP":"American Electric Power","DUK":"Duke Energy","XOM":"ExxonMobil","ASML":"ASML","AMT":"American Tower","BRK-B":"Berkshire Hathaway","PM":"Philip Morris","TMO":"Thermo Fisher","HON":"Honeywell","MDLZ":"Mondelez","BABA":"Alibaba","APD":"Air Products","FCX":"Freeport-McMoRan","TJX":"TJX","GOOGL":"Alphabet (Google)","JPM":"JPMorgan","LLY":"Eli Lilly","UNH":"UnitedHealth","SAP":"SAP","SAP.DE":"SAP","SIE.DE":"Siemens","ALV.DE":"Allianz","DTE.DE":"Deutsche Telekom","AIR.DE":"Airbus","RHM.DE":"Rheinmetall","MUV2.DE":"Munich Re","SHL.DE":"Siemens Healthineers","DBK.DE":"Deutsche Bank","IFX.DE":"Infineon","MBG.DE":"Mercedes-Benz","BMW.DE":"BMW","BAS.DE":"BASF","ENR.DE":"Siemens Energy","DB1.DE":"Deutsche Börse","ASML.AS":"ASML","MC.PA":"LVMH","TTE.PA":"TotalEnergies","SAN.PA":"Sanofi","OR.PA":"L'Oréal","SU.PA":"Schneider Electric","AIR.PA":"Airbus","BNP.PA":"BNP Paribas","RMS.PA":"Hermès","NESN.SW":"Nestlé","SAN.MC":"Santander","ITX.MC":"Inditex","IBE.MC":"Iberdrola","BBVA.MC":"BBVA","CABK.MC":"CaixaBank","AMS.MC":"Amadeus","FER.MC":"Ferrovial","CLNX.MC":"Cellnex","TEF.MC":"Telefónica","AENA.MC":"Aena","REP.MC":"Repsol","ELE.MC":"Endesa","SAB.MC":"Banco Sabadell","BKT.MC":"Bankinter","ACS.MC":"ACS","NTGY.MC":"Naturgy","IAG.MC":"IAG (Iberia)","RED.MC":"Redeia","MAP.MC":"Mapfre","ENG.MC":"Enagás","GRF.MC":"Grifols","ANA.MC":"Acciona","ACX.MC":"Acerinox","MRL.MC":"Merlin Properties","COL.MC":"Colonial","IDR.MC":"Indra","FDR.MC":"Fluidra","LOG.MC":"Logista","MTS.MC":"ArcelorMittal","PUIG.MC":"Puig","ROVI.MC":"Rovi","SCYR.MC":"Sacyr","SLR.MC":"Solaria","UNI.MC":"Unicaja","ANE.MC":"Acciona Energía","9983.T":"Fast Retailing (Uniqlo)","8035.T":"Tokyo Electron","9984.T":"SoftBank","6857.T":"Advantest","7203.T":"Toyota","6758.T":"Sony","4063.T":"Shin-Etsu","9433.T":"KDDI","6367.T":"Daikin","6954.T":"Fanuc","0700.HK":"Tencent","005930.KS":"Samsung","000660.KS":"SK Hynix","RELIANCE.NS":"Reliance","HDFCBANK.NS":"HDFC Bank","2454.TW":"MediaTek","INFY":"Infosys","PDD":"PDD (Temu)","TSM":"TSMC"}};
+  const Bolsa = (() => {
+    const K = BOLSA_CATALOGO;
+    let D = null;                        // datos de mercado {hora, s, c}: de gastos_bolsa_v1 y de apiBolsa
+    const RAIZ = () => document.getElementById('pBolsa');
+    const $ = (q, r) => (r || RAIZ()).querySelector(q), $$ = (q, r) => [...(r || RAIZ()).querySelectorAll(q)];
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const nf = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const nfE = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+    const pct = x => (x >= .005 ? '+' : x <= -.005 ? '−' : '') + nf.format(Math.abs(x)) + ' %';
+    const pctA = x => nf.format(Math.abs(x)) + ' %';
+    const cls = x => x >= .005 ? 'sube' : x <= -.005 ? 'baja' : 'plano';
+    const eur = x => nfE.format(Math.round(x)) + ' €';
+    const frase = p => p >= .005 ? `sube un ${pctA(p)}` : p <= -.005 ? `baja un ${pctA(p)}` : 'se queda igual';
+    const may = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const hm = m => new Date(m * 60000).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+    const fecha = m => new Date(m * 60000).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' }).replace('.', '');
+    const ICO = {
+      filtro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg>',
+      ok: '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      play: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pausa: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+      swap: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h12l-3-3M17 16H5l3 3"/></svg>',
+      abre: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+      chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+      bombilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+    };
+    Object.assign(ICO, {
+      ojo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      reloj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+      balanza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a2.9 2.9 0 0 0 5.6 0zM19 7l-2.8 6.2a2.9 2.9 0 0 0 5.6 0z"/></svg>',
+      chkOn: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor"/><path d="M8 12.3l2.8 2.8 5.4-5.6" fill="none" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      chkOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>',
+    });
+    // Cabecera de una sección plegable: título, una línea de resumen, «?» y la flecha
+    function plegH(id, titulo, sub, ayuda) {
+      return `<div class="pleg-h" role="button" tabindex="0" data-act="plegar" data-p="${id}" aria-expanded="${!!st.pleg[id]}"><span class="tx"><b>${titulo}</b><span>${sub}</span></span>${ayuda ? `<button type="button" class="ayuda" data-ayuda="${ayuda}" aria-label="Qué es">?</button>` : ''}${ICO.chev}</div>`;
+    }
+
+
+    // ───────── Nombres ─────────
+    const NOMBRE = {};
+    const limpia = L.limpiaNombre;
+    // Nombres: los de Yahoo limpios y, encima, los cuidados del catálogo (los de Yahoo fuera de EE. UU. vienen mal)
+    function nombres() {
+      for (const [s, v] of Object.entries(D.c)) NOMBRE[s] = limpia(v.n);
+      for (const [s, v] of Object.entries(D.s)) NOMBRE[s] = limpia(v.n);
+      for (const p of todasPos()) NOMBRE[p.s] = p.n;
+      Object.assign(NOMBRE, K.nombresC, K.nombresIndices, K.nombresAlt);
+      for (const g of [K.sectores, K.temas, K.indices]) for (const [s, n] of g) NOMBRE[s] = n;
+      NOMBRE['EURUSD=X'] = 'Euro / dólar';
+    }
+    const CORTO = { XLY: 'Cíclico', XLP: 'Básico', XLC: 'Comunicación', '^RUT': 'Pequeñas', TLT: 'Bonos', '^NDX': 'Nasdaq 100', '^DJI': 'Dow Jones', '^STOXX50E': 'Euro Stoxx', 'P:Reino Unido': 'R. Unido', 'P:Países Bajos': 'P. Bajos', 'P:Corea del Sur': 'Corea', 'SXR8.DE': 'ETF S&P 500', 'IS3N.DE': 'ETF Emergentes', 'IWDA.AS': 'ETF MSCI World', 'VWCE.DE': 'ETF All-World', 'EQQQ.DE': 'ETF Nasdaq 100', 'DX-Y.NYB': 'Dólar' };
+
+    // ───────── Qué es cada cosa (para aprender) ─────────
+    const QUE_ES = {
+      XLK: 'Empresas de tecnología: chips, ordenadores y programas. Es el sector que más pesa en el S&P 500.',
+      XLF: 'Bancos, aseguradoras y empresas de pagos como Visa o Mastercard. Les va bien cuando la economía crece.',
+      XLY: 'Lo que compramos cuando nos sobra dinero: coches, viajes, ropa, compras por internet (Amazon, Tesla). Sube cuando hay optimismo.',
+      XLC: 'Internet, redes sociales y telecomunicaciones: Google, Meta, Netflix y las operadoras.',
+      XLV: 'Farmacéuticas, hospitales y seguros médicos. Es defensivo: las medicinas se compran aunque la economía vaya mal.',
+      XLI: 'Aviones, maquinaria, transporte y defensa. Va de la mano de la actividad económica.',
+      XLP: 'Comida, bebida y productos de casa (Walmart, Coca-Cola, Procter & Gamble). Defensivo: se compran siempre.',
+      XLE: 'Petróleo y gas (Exxon, Chevron). Se mueve con el precio del petróleo.',
+      XLU: 'Compañías de luz y gas. Defensivo: la luz se paga siempre.',
+      XLRE: 'Dueños de edificios, almacenes y centros de datos que viven de alquilarlos. Sufre cuando suben los tipos de interés.',
+      XLB: 'Química, metales, minería y materiales de construcción. Depende de que la economía crezca.',
+      SMH: 'Los que diseñan y fabrican chips: Nvidia, TSMC, Broadcom, AMD, Micron… El corazón de la inteligencia artificial.',
+      IGV: 'Empresas de programas y servicios en la nube: Microsoft, Oracle, Salesforce…',
+      '^RUT': 'Las 2.000 empresas pequeñas de EE. UU. Suben más cuando hay optimismo con la economía y bajan más cuando hay miedo.',
+      GLD: 'El oro. Refugio clásico: suele subir cuando hay miedo o cuando se espera que bajen los tipos de interés.',
+      TLT: 'Bonos del Estado de EE. UU. a largo plazo: prestarle dinero al Estado se ve como algo seguro. Su precio sube cuando bajan los tipos de interés.',
+      'BTC-USD': 'La criptomoneda más grande. Se mueve mucho más que la bolsa, hacia arriba y hacia abajo.',
+      'CL=F': 'El precio del barril de petróleo. Afecta a las energéticas, al transporte y a la inflación.',
+      'DX-Y.NYB': 'El dólar frente a las grandes monedas. Si sube, lo que tienes en EE. UU. vale más en euros.',
+      '^GSPC': 'Las 500 empresas más grandes de EE. UU. Es la referencia del mercado en todo el mundo.',
+      '^NDX': 'Las 100 mayores empresas del Nasdaq, casi todas tecnológicas (Nvidia, Apple, Microsoft…).',
+      '^DJI': '30 grandes empresas clásicas de EE. UU. Pesa menos la tecnología y más la industria y la banca.',
+      URTH: 'Unas 1.300 grandes empresas de 23 países ricos. Unas 7 de cada 10 son de EE. UU.',
+      EEM: 'Empresas de países en desarrollo: China, India, Taiwán, Corea, Brasil…',
+      '^STOXX50E': 'Las 50 mayores empresas de la zona euro (ASML, SAP, LVMH, Santander…).',
+      '^GDAXI': 'Las 40 mayores empresas de Alemania (SAP, Siemens, Allianz…).',
+      '^IBEX': 'Las 35 empresas más negociadas de la Bolsa española (Inditex, Santander, Iberdrola…).',
+      '^N225': '225 grandes empresas de Japón (Toyota, Sony, SoftBank…).',
+      MU: 'Fabricante de memorias (RAM y almacenamiento) para ordenadores, móviles y centros de datos de IA.',
+      NVDA: 'Diseña los chips más usados para la inteligencia artificial.',
+      'SXR8.DE': 'Fondo indexado (ETF) que copia el S&P 500: compras de golpe las 500 mayores empresas de EE. UU.',
+      '000660.KS': 'Fabricante coreano de memorias; competidor directo de Micron.',
+      '005930.KS': 'Gigante coreano de la electrónica; también fabrica memorias, como Micron.',
+      WDC: 'Fabricante de discos duros y almacenamiento.',
+      AMD: 'Diseña chips para ordenadores e IA; el gran competidor de Nvidia.',
+      AVGO: 'Chips para redes y chips de IA hechos a medida para Google o Meta.',
+      TSM: 'TSMC, de Taiwán: fabrica los chips que diseñan Nvidia, Apple o AMD.',
+      'IWDA.AS': 'ETF del MSCI World: unas 1.300 empresas de 23 países ricos.',
+      'VWCE.DE': 'ETF de todo el mundo, países ricos y emergentes: unas 4.000 empresas.',
+      'EQQQ.DE': 'ETF del Nasdaq 100: las 100 mayores del Nasdaq, casi todas tecnológicas.',
+      'IS3N.DE': 'ETF de países emergentes: China, India, Taiwán, Brasil…',
+    };
+
+    // ───────── Filtros ─────────
+    const PER = {
+      hoy: { t: 'Hoy', en: 'hoy', En: 'Hoy', tramo: 60, tramoT: 'la última hora', n: 16, umbral: 1 },
+      sem: { t: '7 días', en: 'en los últimos 7 días', En: 'En los últimos 7 días', tramo: 1440, tramoT: 'el último día', n: 14, umbral: 2 },
+      mes: { t: 'Mes', en: 'en el último mes', En: 'En el último mes', tramo: 7 * 1440, tramoT: 'la última semana', n: 18, umbral: 3 },
+      ano: { t: 'Año', en: 'en el último año', En: 'En el último año', tramo: 30 * 1440, tramoT: 'el último mes', n: 26, umbral: 8 },
+    };
+    const QUE = { sectores: 'Sectores', temas: 'Temas y refugios', indices: 'Índices', paises: 'Países', pos: 'Mis posiciones', alt: 'Mis posiciones y alternativas' };
+    const st = { que: 'sectores', per: 'hoy', cmp: null, anillos: true, sel: null, idx: null, play: null, todos: false, persona: 'Sergio',
+      dA: null, dB: null, dPer: 'hoy', motivo: '', notiF: 'todas', pos: { Sergio: [], 'Inés': [] },
+      zoom: 1, cen: null, arr: 0, foco: null, pleg: { ana: false, duelo: false, noti: false } };
+
+    // ───────── Precios y cambios ─────────
+    const SERIE = { hoy: 'hoy', sem: 'sem', mes: 'dia', ano: 'dia' };
+    function base(s, per) { const x = D.s[s]; if (per === 'hoy') return x.pc; const d = x.dia.v, L = d.length - 1; return per === 'sem' ? d[L - 5] : per === 'mes' ? d[L - 21] : d[0]; }
+    function cambio(s, per) {
+      if (D.s[s]) return (D.s[s].px / base(s, per) - 1) * 100;
+      const c = D.c[s]; return c ? c.v[{ hoy: 0, sem: 1, mes: 2, ano: 3 }[per]] : null;
+    }
+    function cambioRel(s, per, b) { const p = cambio(s, per); if (!b || p == null) return p; return ((1 + p / 100) / (1 + cambio(b, per) / 100) - 1) * 100; }
+    // Pasar a euros: cada moneda con su cambio frente al euro
+    // Cada moneda con su cambio frente al euro (las libras en peniques, entre 100)
+    const fxInfo = s => L.fxDe(D.s[s] && D.s[s].cur);
+    const fxDe = s => { const f = fxInfo(s); return f && D.s[f.s] ? f.s : null; };
+    const precioEur = s => { const f = fxInfo(s), px = D.s[s].px / (f ? f.div : 1); return f && D.s[f.s] ? px / D.s[f.s].px : px; };
+    function cambioEur(s, per) { const p = cambio(s, per), f = fxDe(s); if (!f) return p; return ((1 + p / 100) * base(f, per) / D.s[f].px - 1) * 100; }
+    // Tus posiciones y sus alternativas van en euros (como en Trade Republic); lo demás, en su moneda
+    const enEuros = it => (it.tipo === 'pos' || it.tipo === 'alt') && !st.cmp;
+    const pcIt = it => enEuros(it) ? cambioEur(it.s, st.per) : cambioRel(it.s, st.per, st.cmp);
+    const nCorto = p => CORTO[p.s] || p.n;
+    // Lo que algo se mueve en un periodo normal (media del último año), para decir si hoy es raro
+    function normal(s, per) {
+      const x = D.s[s]; if (!x || per === 'ano') return null;
+      const v = x.dia.v, k = { hoy: 1, sem: 5, mes: 21 }[per], desde = per === 'hoy' ? v.length - 64 : 0;
+      let a = 0, n = 0; for (let j = Math.max(k, desde); j < v.length - 1; j++) { const r = Math.abs(v[j] / v[j - k] - 1) * 100; if (r > 0) { a += r; n++; } }
+      return n ? a / n : null;
+    }
+    const veces = (s, per) => { const m = normal(s, per), p = cambio(s, per); return m && p != null ? Math.abs(p) / m : 0; };
+
+    // ───────── Posiciones ─────────
+    // Las posiciones vienen de la hoja (servidor.posiciones); solo salen las que ya tienen datos de mercado
+    const nombrePos = (s, n, tipo) => K.nombresC[s] || K.nombresAlt[s] || L.nombreCorto(limpia(n || s), tipo);
+    function cargaPos() {
+      st.pos = { Sergio: [], 'Inés': [] };
+      for (const p of (servidor && servidor.posiciones) || []) if (st.pos[p.persona]) st.pos[p.persona].push({ id: p.id, s: p.simbolo, isin: p.isin, n: nombrePos(p.simbolo, p.nombre, p.tipo), nl: p.nombre, tipo: p.tipo, sector: p.sector, imp: p.importe, pm: p.precio });
+    }
+    const todasPos = () => [...st.pos.Sergio.map(p => ({ ...p, de: 'Sergio' })), ...st.pos['Inés'].map(p => ({ ...p, de: 'Inés' }))];
+    const misPos = () => todasPos().filter(p => (st.persona === 'Los dos' || p.de === st.persona) && D && D.s[p.s]);
+    // Alternativas: las del catálogo; si no está, en un fondo los ETF amplios y en una acción el ETF de su sector y sus mayores empresas
+    const SECTOR_ETF = { Technology: 'XLK', 'Financial Services': 'XLF', 'Consumer Cyclical': 'XLY', 'Communication Services': 'XLC', Healthcare: 'XLV', Industrials: 'XLI',
+      'Consumer Defensive': 'XLP', Energy: 'XLE', Utilities: 'XLU', 'Real Estate': 'XLRE', 'Basic Materials': 'XLB' };
+    function altDe(p) {
+      if (!p) return [];
+      if (K.alternativas[p.s]) return K.alternativas[p.s];
+      if (/ETF|MUTUALFUND/i.test(p.tipo || '')) return ['SXR8.DE', ...K.alternativas['SXR8.DE']].filter(a => a !== p.s && (CORTO[a] || K.nombresAlt[a]) !== p.n);
+      const etf = SECTOR_ETF[p.sector], sec = etf && K.sectores.find(x => x[0] === etf);
+      return etf ? [etf, ...(sec ? sec[2] : []).filter(a => a !== p.s).slice(0, 4)] : [];
+    }
+    const valor = p => p.imp / p.pm * precioEur(p.s);
+
+    // ───────── Lo que sale en la gráfica según el filtro ─────────
+    function items0() {
+      const pos = () => misPos().map(p => ({ id: 'POS:' + p.de + ':' + p.s, s: p.s, n: p.n, tipo: 'pos', pos: p }));
+      switch (st.que) {
+        case 'sectores': return K.sectores.map(([s, n, h]) => ({ id: s, s, n, tipo: 'sector', hijos: h }));
+        case 'temas': return K.temas.map(([s, n, h]) => ({ id: s, s, n, tipo: 'tema', hijos: h }));
+        case 'indices': return K.indices.map(([s, n, h]) => ({ id: s, s, n, tipo: 'indice', hijos: h }));
+        case 'paises': return K.paises.map(([n, l]) => ({ id: 'P:' + n, s: l[0], n, tipo: 'pais', hijos: l }));
+        case 'pos': return pos();
+        case 'alt': {
+          // Si has tocado una de tus posiciones, solo esa y sus alternativas
+          const out = pos().filter(x => !st.foco || x.id === 'POS:' + st.foco), visto = new Set(out.map(x => x.s));
+          for (const p of misPos().filter(p => !st.foco || p.de + ':' + p.s === st.foco)) for (const a of altDe(p)) if (!visto.has(a) && D.s[a]) { visto.add(a); out.push({ id: 'ALT:' + a, s: a, n: NOMBRE[a], tipo: 'alt', de: p.s }); }
+          return out;
+        }
+      }
+    }
+    // Solo lo que tiene datos (si Yahoo no ha dado alguno, no sale)
+    const items = () => (items0() || []).filter(it => D && D.s[it.s]);
+    function puntos() { const l = items(); if (st.anillos && !['pos', 'alt'].includes(st.que)) l.push(...misPos().map(p => ({ id: 'POS:' + p.de + ':' + p.s, s: p.s, n: p.n, tipo: 'pos', pos: p }))); return l; }
+    const corto = it => it.tipo === 'pos' ? (CORTO[it.s] || it.n) : CORTO[it.id] || CORTO[it.s] || it.n;
+
+    // ───────── Tendencia: de lado, cuánto sube o baja en el periodo; de arriba abajo, si en el último tramo va a más o a menos ─────────
+    function valorEn(ser, t) { const T = ser.t; if (!T.length || t < T[0]) return null; let lo = 0, hi = T.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; } return ser.v[lo]; }
+    const memo = {};
+    function camino(s, per, b, eur) {
+      const k = s + '|' + per + '|' + (b || '') + (eur ? '|€' : ''); if (memo[k]) return memo[k];
+      const X = D.s[s], ser = X[SERIE[per]], P = PER[per];
+      const t1 = ser.t[ser.t.length - 1], d = X.dia.t, L = d.length - 1;
+      const t0 = per === 'hoy' || per === 'sem' ? ser.t[0] : per === 'mes' ? d[L - 21] : d[0];
+      const B0 = base(s, per), Bb = b ? base(b, per) : 1;
+      const f = eur && fxDe(s), FS = f && D.s[f][SERIE[per]], F0 = f ? base(f, per) : 1;
+      const val = t => (valorEn(ser, t) ?? B0) / (f ? valorEn(FS, t) ?? F0 : 1), valB = t => b ? valorEn(D.s[b][SERIE[per]], t) ?? Bb : 1;
+      const rel = t => (val(t) / valB(t)) / (B0 / F0 / Bb);
+      // Nivel suavizado (media de tres lecturas) para que el «va a más o a menos» no salte con cada dato suelto
+      const liso = t => (rel(t) + rel(t - P.tramo / 3) + rel(t - P.tramo * 2 / 3)) / 3;
+      const pts = []; let ym = null;
+      for (let i = 0; i < P.n; i++) {
+        const t = t0 + (t1 - t0) * i / (P.n - 1), r = rel(t), y = (liso(t) / liso(t - P.tramo) - 1) * 100;
+        ym = ym == null ? y : ym + (y - ym) * .6;
+        pts.push({ t, x: (r - 1) * 100, y: ym });
+      }
+      pts[pts.length - 1].x = eur ? cambioEur(s, per) : cambioRel(s, per, b);   // el último punto, igual que la lista de abajo
+      return memo[k] = pts;
+    }
+    const enPunto = (p, i) => { const a = Math.floor(i), c = Math.min(p.length - 1, Math.ceil(i)), f = i - a; return { x: p[a].x + (p[c].x - p[a].x) * f, y: p[a].y + (p[c].y - p[a].y) * f, t: p[a].t + (p[c].t - p[a].t) * f }; };
+    const Q_SOLO = {
+      lider: { t: 'Sube con fuerza', c: 'var(--up)', f: 'Sube y, en {tramo}, sigue subiendo.', e: 'Sube en el periodo y en el último tramo sigue subiendo. Es lo que tiene el viento a favor.' },
+      debil: { t: 'Sube pero frena', c: 'var(--amb)', f: 'Ha subido, pero en {tramo} baja.', e: 'Sube en el periodo, pero en el último tramo baja. Puede estar cansándose.' },
+      rezag: { t: 'Baja', c: 'var(--down)', f: 'Baja y, en {tramo}, sigue bajando.', e: 'Baja en el periodo y en el último tramo sigue bajando. Es lo que tiene el viento en contra.' },
+      mejora: { t: 'Rebota', c: 'var(--azul)', f: 'Ha bajado, pero en {tramo} empieza a recuperar.', e: 'Baja en el periodo, pero en el último tramo sube. Puede ser un rebote o el principio de un cambio.' },
+    };
+    const Q_REL = {
+      lider: { t: 'Gana con fuerza', c: 'var(--up)', f: 'Lo hace mejor que el {b} y, en {tramo}, cada vez mejor.', e: 'Lo hace mejor que el índice elegido y en el último tramo le saca aún más ventaja.' },
+      debil: { t: 'Gana pero frena', c: 'var(--amb)', f: 'Lo hace mejor que el {b}, pero en {tramo} pierde ventaja.', e: 'Lo hace mejor que el índice elegido, pero en el último tramo pierde ventaja.' },
+      rezag: { t: 'Pierde', c: 'var(--down)', f: 'Lo hace peor que el {b} y, en {tramo}, sigue quedándose atrás.', e: 'Lo hace peor que el índice elegido y en el último tramo se queda aún más atrás.' },
+      mejora: { t: 'Recupera', c: 'var(--azul)', f: 'Lo hace peor que el {b}, pero en {tramo} recorta distancia.', e: 'Lo hace peor que el índice elegido, pero en el último tramo recorta distancia.' },
+    };
+    const Qs = () => st.cmp ? Q_REL : Q_SOLO;
+    const zonaK = p => p.x >= 0 ? (p.y >= 0 ? 'lider' : 'debil') : (p.y >= 0 ? 'mejora' : 'rezag');
+    const zonaFrase = k => Qs()[k].f.replace('{tramo}', PER[st.per].tramoT).replace('{b}', NOMBRE[st.cmp] || '');
+
+    const focoPos = () => st.que === 'alt' && st.foco ? misPos().find(p => p.de + ':' + p.s === st.foco) : null;
+    function subTend() {
+      const fp = focoPos(), fijo = ['pos', 'alt'].includes(st.que);
+      $('#bSub').textContent = `${fp ? nCorto(fp) + ' y sus alternativas' : QUE[st.que]} · ${PER[st.per].t} · ${st.cmp ? 'frente al ' + NOMBRE[st.cmp] : 'sin comparar'}${!fijo && st.anillos && misPos().length ? ' · con tus posiciones' : ''}`;
+      renderCajas();
+    }
+    function renderTend() {
+      paraPlay(); subTend();
+      const el = $('#bTend'), W = el.clientWidth - 64, H = Math.round(W * 1.1), l = puntos(), Q = Qs();
+      if (!l.length) { el.innerHTML = `<div class="vacio">${st.persona === 'Los dos' ? 'Aún no hay posiciones.' : st.persona + ' aún no tiene posiciones.'}<br>Añádelas con el <b>+</b> de arriba.</div>`; return; }
+      // Escala: que quepa dónde está cada uno ahora y la mayor parte del camino
+      const xs = [], ys = [], xf = [], yf = [];
+      // Tus anillos no marcan la escala (si se salen, quedan pegados al borde), salvo que sean lo que estás viendo
+      const base = l.filter(it => it.tipo !== 'pos' || ['pos', 'alt'].includes(st.que));
+      for (const it of base.length ? base : l) { const c = camino(it.s, st.per, st.cmp, enEuros(it)); for (const p of c) { xs.push(Math.abs(p.x)); ys.push(Math.abs(p.y)); } xf.push(Math.abs(c[c.length - 1].x)); yf.push(Math.abs(c[c.length - 1].y)); }
+      const q = (a, k) => a.sort((u, v) => u - v)[Math.floor((a.length - 1) * k)] || .01;
+      st.esc = { W, H, mx: Math.max(q(xf, 1), q(xs, .75)) * 1.12, my: Math.max(q(yf, 1), q(ys, .75)) * 1.12, n: PER[st.per].n };
+      if (st.idx == null) st.idx = st.esc.n - 1;
+      const cuad = [['mejora', 0, 0], ['lider', W / 2, 0], ['rezag', 0, H / 2], ['debil', W / 2, H / 2]];
+      el.innerHTML = `<div class="t-graf"><div class="t-svg"><svg class="graf" viewBox="0 0 ${W} ${H}">` + cuad.map(([k, x, y]) => `<rect x="${x}" y="${y}" width="${W / 2}" height="${H / 2}" fill="${Q[k].c}" opacity=".085" data-act="fondo" data-k="${k}"/>`).join('') +
+        l.map(it => `<g class="pt${it.tipo === 'pos' ? ' tuyo' : ''}" data-id="${esc(it.id)}" data-act="pt" style="--o:var(${it.tipo === 'pos' && it.pos.de === 'Inés' ? '--ines' : '--sergio'})"><g class="colita"></g><g class="head"><circle r="${it.tipo === 'pos' ? 7 : 6}"/><text class="lab" x="9" y="4">${esc(corto(it))}</text></g></g>`).join('') +
+        // Los nombres de las zonas, encima de todo para que un punto pegado al borde no los tape
+        `<text class="ql" data-zona="mejora" x="9" y="19" fill="${Q.mejora.c}">${Q.mejora.t}</text><text class="ql" data-zona="lider" x="${W - 9}" y="19" text-anchor="end" fill="${Q.lider.c}">${Q.lider.t}</text>` +
+        `<text class="ql" data-zona="rezag" x="9" y="${H - 10}" fill="${Q.rezag.c}">${Q.rezag.t}</text><text class="ql" data-zona="debil" x="${W - 9}" y="${H - 10}" text-anchor="end" fill="${Q.debil.c}">${Q.debil.t}</text></svg><div class="z-pista"></div></div>${ZOOM_HTML}</div>` +
+        `<div class="tend-ctrl"><button type="button" class="play" data-act="play" aria-label="Ver el camino">${ICO.play}</button><input type="range" min="0" max="${st.esc.n - 1}" step=".01" aria-label="Momento"><span class="cuando"></span></div>`;
+      $('input', el).oninput = e => { paraPlay(); st.idx = +e.target.value; posTend(); };
+      el._items = l; montaZoom(el); posTend();
+    }
+    function posTend() {
+      const el = $('#bTend'); if (!st.esc || !el._items || !$('svg', el)) return;
+      const { W, H, mx, my, n } = st.esc, Q = Qs(), f = (v, m) => Math.sign(v) * Math.min(1, Math.pow(Math.abs(v) / m, .75));
+      // Posición sin zoom (con margen para los nombres de las zonas) y, encima, el zoom y lo que te hayas movido con el dedo
+      const BX = x => W / 2 + f(x, mx) * (W / 2 - 18), BY = y => H / 2 - f(y, my) * (H / 2 - 30);
+      const z = st.zoom, [cx, cy] = centro();
+      const X = x => W / 2 + (BX(x) - cx) * z, Y = y => H / 2 + (BY(y) - cy) * z;
+      const etiq = []; st.base = [];
+      for (const it of el._items) {
+        const g = el.querySelector(`.pt[data-id="${CSS.escape(it.id)}"]`), p = camino(it.s, st.per, st.cmp, enEuros(it)), e = st.idx;
+        const cola = []; for (let j = 4; j >= 0; j--) cola.push(enPunto(p, Math.max(0, e - j * .7)));
+        const o = cola[cola.length - 1], k = zonaK(o);
+        st.base.push([BX(o.x), BY(o.y)]);
+        $('.colita', g).innerHTML = cola.slice(1).map((c, j) => `<line x1="${X(cola[j].x).toFixed(1)}" y1="${Y(cola[j].y).toFixed(1)}" x2="${X(c.x).toFixed(1)}" y2="${Y(c.y).toFixed(1)}" stroke="${Q[k].c}" opacity="${(.15 + j * .17).toFixed(2)}"/>`).join('');
+        const hd = $('.head', g); hd.setAttribute('transform', `translate(${X(o.x).toFixed(1)} ${Y(o.y).toFixed(1)})`);
+        $('circle', hd).style.fill = Q[k].c;
+        g.classList.toggle('sel', st.sel === it.id);
+        const lab = $('.lab', hd); if (!lab._w) lab._w = lab.getComputedTextLength() || lab.textContent.length * 6;
+        etiq.push({ lab, cx: X(o.x), cy: Y(o.y), w: lab._w, sel: st.sel === it.id ? 1 : 0, pri: (it.tipo === 'pos' ? 100 : 0) + Math.abs(o.x) / mx + Math.abs(o.y) / my });
+      }
+      zonasZoom(W, H, W / 2 + (W / 2 - cx) * z, H / 2 + (H / 2 - cy) * z);
+      colocaEtiquetas(etiq, W, H);
+      el.classList.toggle('hay-sel', !!st.sel);
+      el.classList.toggle('zoom-on', z > 1.001); pintaZoom();
+      // Cuándo: «Ahora» al final; si no, cuánto hace
+      const p0 = camino(el._items[0].s, st.per, st.cmp), t = enPunto(p0, st.idx).t, falta = p0[p0.length - 1].t - t;
+      $('.cuando', el).textContent = st.idx >= n - 1.01 ? 'Ahora' : falta < 90 ? `Hace ${Math.round(falta)} min` : falta < 1440 * 1.5 ? `Hace ${Math.round(falta / 60)} h` : falta < 1440 * 45 ? `Hace ${Math.round(falta / 1440)} días` : `Hace ${Math.round(falta / 1440 / 30)} meses`;
+      $('input', el).value = st.idx;
+      $('.play', el).innerHTML = st.play ? ICO.pausa : ICO.play;
+    }
+    // Cada nombre prueba 8 huecos alrededor de su punto; si no cabe en ninguno, se oculta (se ve al tocar el punto o en la lista)
+    const HUECOS = [[9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 19, 'middle'], [7, -7, 'start'], [7, 16, 'start'], [-7, -7, 'end'], [-7, 16, 'end']];
+    function colocaEtiquetas(et, W, H) {
+      const ocup = et.map(e => [e.cx - 6, e.cy - 6, 12, 12]);
+      $$('#bTend .ql').filter(t => t.style.display !== 'none').forEach(t => { const b = t.getBBox(); ocup.push([b.x - 3, b.y - 2, b.width + 6, b.height + 4]); });
+      const choca = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+      et.sort((a, b) => b.sel - a.sel || b.pri - a.pri);
+      for (const e of et) {
+        let hueco = null, dentro = null;
+        for (const [dx, dy, an] of HUECOS) {
+          const r = [an === 'start' ? e.cx + dx : an === 'end' ? e.cx + dx - e.w : e.cx - e.w / 2, e.cy + dy - 9, e.w, 11];
+          if (r[0] < 2 || r[0] + r[2] > W - 2 || r[1] < 2 || r[1] + r[3] > H - 2) continue;
+          if (!dentro) dentro = [dx, dy, an, r];
+          if (ocup.some(o => choca(r, o))) continue;
+          hueco = [dx, dy, an]; ocup.push(r); break;
+        }
+        if (!hueco && e.pri >= 100 && dentro) { hueco = dentro; ocup.push(dentro[3]); }   // tus posiciones siempre llevan nombre
+        e.lab.style.display = hueco ? '' : 'none';
+        if (hueco) { e.lab.setAttribute('x', hueco[0]); e.lab.setAttribute('y', hueco[1]); e.lab.setAttribute('text-anchor', hueco[2]); }
+      }
+    }
+    // ───────── Zoom: barra vertical a la derecha y arrastre con el dedo ─────────
+    const ZMAX = 8;
+    const ZOOM_HTML = `<div class="zoom"><button type="button" class="z-b" data-act="zmas" aria-label="Acercar">+</button><div class="z-track" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Zoom" aria-valuemin="1" aria-valuemax="${ZMAX}"><i class="z-fill"></i><b class="z-thumb"></b></div><button type="button" class="z-b" data-act="zmenos" aria-label="Alejar">−</button></div>`;
+    // Centro de lo que se ve, sin salirse de la gráfica
+    function centro() {
+      const { W, H } = st.esc, z = st.zoom;
+      if (z <= 1.001) { st.cen = null; return [W / 2, H / 2]; }
+      let [cx, cy] = st.cen || [W / 2, H / 2];
+      cx = Math.min(W - W / 2 / z, Math.max(W / 2 / z, cx)); cy = Math.min(H - H / 2 / z, Math.max(H / 2 / z, cy));
+      return st.cen = [cx, cy];
+    }
+    // Fondos de las zonas y sus nombres, según dónde quede el cruce con el zoom
+    function zonasZoom(W, H, x0, y0) {
+      const a = Math.max(0, Math.min(W, x0)), b = Math.max(0, Math.min(H, y0));
+      const R = { mejora: [0, 0, a, b], lider: [a, 0, W - a, b], rezag: [0, b, a, H - b], debil: [a, b, W - a, H - b] };
+      for (const [k, r] of Object.entries(R)) { const e = $(`#bTend rect[data-k="${k}"]`); ['x', 'y', 'width', 'height'].forEach((p, i) => e.setAttribute(p, r[i].toFixed(1))); }
+      const ve = { mejora: x0 > 80 && y0 > 30, lider: x0 < W - 80 && y0 > 30, rezag: x0 > 80 && y0 < H - 30, debil: x0 < W - 80 && y0 < H - 30 };
+      for (const t of $$('#bTend .ql')) t.style.display = ve[t.dataset.zona] ? '' : 'none';
+    }
+    function pintaZoom() {
+      const tr = $('#bTend .z-track'); if (!tr) return;
+      const h = tr.clientHeight - 12, t = Math.log(st.zoom) / Math.log(ZMAX);
+      $('.z-thumb', tr).style.top = (6 + (1 - t) * h) + 'px'; $('.z-fill', tr).style.height = (t * h) + 'px';
+      tr.setAttribute('aria-valuenow', st.zoom.toFixed(1)); tr.setAttribute('aria-valuetext', '×' + nf1.format(st.zoom));
+    }
+    function pista(t) { const p = $('#bTend .z-pista'); if (!p) return; clearTimeout(pista.t); p.textContent = t; p.classList.toggle('on', !!t); if (t) pista.t = setTimeout(() => p.classList.remove('on'), 1800); }
+    function zoomA(z) {
+      z = Math.max(1, Math.min(ZMAX, z)); if (z < 1.05) z = 1;
+      // Al empezar a acercar, centra donde están los puntos
+      if (st.zoom <= 1.001 && z > 1 && st.base && st.base.length) { const med = a => a.slice().sort((u, v) => u - v)[a.length >> 1]; st.cen = [med(st.base.map(p => p[0])), med(st.base.map(p => p[1]))]; }
+      st.zoom = z; posTend(); pista(z > 1 ? `×${nf1.format(z)} · arrastra para moverte` : '');
+    }
+    function montaZoom(el) {
+      const tr = $('.z-track', el), svg = $('svg.graf', el);
+      const desdeY = e => { const r = tr.getBoundingClientRect(), t = 1 - (e.clientY - r.top - 6) / (r.height - 12); zoomA(Math.pow(ZMAX, Math.max(0, Math.min(1, t)))); };
+      tr.onpointerdown = e => { tr.setPointerCapture(e.pointerId); desdeY(e); tr.onpointermove = desdeY; };
+      tr.onpointerup = tr.onpointercancel = () => { tr.onpointermove = null; };
+      tr.onkeydown = e => { const k = { ArrowUp: 1.25, ArrowRight: 1.25, ArrowDown: .8, ArrowLeft: .8 }[e.key]; if (k) { e.preventDefault(); zoomA(st.zoom * k); } };
+      // Con zoom, arrastrar con el dedo mueve la gráfica (sin zoom, el dedo hace scroll de la pantalla)
+      let arr = null;
+      svg.onpointerdown = e => { if (st.zoom <= 1.001) return; arr = { x: e.clientX, y: e.clientY, c: centro(), id: e.pointerId, mov: false }; };
+      svg.onpointermove = e => {
+        if (!arr) return; const dx = e.clientX - arr.x, dy = e.clientY - arr.y;
+        if (!arr.mov) { if (Math.hypot(dx, dy) < 6) return; arr.mov = true; svg.setPointerCapture(arr.id); }
+        const k = st.esc.W / svg.getBoundingClientRect().width / st.zoom;
+        st.cen = [arr.c[0] - dx * k, arr.c[1] - dy * k]; posTend();
+      };
+      svg.onpointerup = svg.onpointercancel = () => { if (arr && arr.mov) st.arr = Date.now(); arr = null; };
+    }
+    function paraPlay() { if (st.play) { cancelAnimationFrame(st.play); st.play = null; const b = $('#bTend .play'); if (b) b.innerHTML = ICO.play; } }
+    function togglePlay() {
+      if (st.play) { paraPlay(); return; }
+      const n = st.esc.n; if (st.idx >= n - 1.01) st.idx = 0;
+      let t0 = null;
+      const paso = t => { if (t0 != null) st.idx = Math.min(n - 1, st.idx + (t - t0) / 4200 * (n - 1)); t0 = t; posTend(); if (st.idx < n - 1) st.play = requestAnimationFrame(paso); else { st.play = null; posTend(); } };
+      st.play = requestAnimationFrame(paso);
+    }
+
+    // ───────── Menú de la tendencia ─────────
+    function menuHTML(secs) { return secs.map(sec => `<div class="mt">${sec.t}</div>` + sec.ops.map(o => `<button type="button" data-k="${sec.k}" data-v="${esc(o.v)}" class="${o.on ? 'on' : ''}">${o.t}${ICO.ok}</button>`).join('')).join('<div class="sep"></div>'); }
+    function cierraMenus() { $$('.menu.on').forEach(m => m.classList.remove('on')); }
+    function abre(menu, html, elige) {
+      const estaba = menu.classList.contains('on'); cierraMenus(); if (estaba) return;
+      menu.innerHTML = html; menu.scrollTop = 0;
+      menu.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; elige(b.dataset.k, b.dataset.v); cierraMenus(); };
+      requestAnimationFrame(() => menu.classList.add('on'));
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('.menu, [data-menu]')) cierraMenus(); });
+    // Cajas: ojo (qué ver), reloj (periodo), balanza (comparar con) y check (tus posiciones en la gráfica)
+    const PER_LARGO = { hoy: 'Hoy (con la prebolsa)', sem: 'Últimos 7 días', mes: 'Último mes', ano: 'Último año' };
+    const MENUS = {
+      que: { t: 'Qué ver', ops: () => Object.entries(QUE).map(([v, t]) => ({ v, t, on: st.que === v })) },
+      per: { t: 'Periodo', ops: () => Object.entries(PER_LARGO).map(([v, t]) => ({ v, t, on: st.per === v })) },
+      cmp: { t: 'Comparar con', ops: () => [{ v: '', t: 'Nada: su propia tendencia', on: !st.cmp }, ...K.comparar.map(([v, t]) => ({ v, t, on: st.cmp === v }))] },
+    };
+    function renderCajas() {
+      const fijo = ['pos', 'alt'].includes(st.que), on = st.anillos && !fijo;
+      $('#bCajas').innerHTML =
+        `<button type="button" class="caja" data-caja="que" data-menu title="Qué ver" aria-label="Qué ver: ${esc(QUE[st.que])}">${ICO.ojo}</button>` +
+        `<button type="button" class="caja" data-caja="per" data-menu title="Periodo" aria-label="Periodo: ${PER[st.per].t}">${ICO.reloj}</button>` +
+        `<button type="button" class="caja${st.cmp ? ' activa' : ''}" data-caja="cmp" data-menu title="Comparar con" aria-label="Comparar con: ${st.cmp ? esc(NOMBRE[st.cmp]) : 'nada'}">${ICO.balanza}</button>` +
+        `<button type="button" class="caja${on ? ' activa' : ''}" data-caja="anillos" role="switch" aria-checked="${on}" title="Tus posiciones en la gráfica" aria-label="Tus posiciones en la gráfica"${fijo ? ' disabled' : ''}>${on ? ICO.chkOn : ICO.chkOff}</button>`;
+    }
+    function cambiaFiltro(f) { f(); st.sel = null; st.idx = null; st.todos = false; st.foco = null; st.zoom = 1; st.cen = null; renderTodo(); }
+    function alCajas(e) {
+      const b = e.target.closest('[data-caja]'); if (!b || b.disabled) return;
+      const k = b.dataset.caja, m = $('#bMenu');
+      if (k === 'anillos') { cierraMenus(); st.anillos = !st.anillos; st.sel = null; renderTodo(); return; }
+      if (m.classList.contains('on') && m._k !== k) m.classList.remove('on');
+      m._k = k;
+      abre(m, menuHTML([{ t: MENUS[k].t, k, ops: MENUS[k].ops() }]), (k, v) => cambiaFiltro(() => { if (k === 'cmp') st.cmp = v || null; else st[k] = v; }));
+    }
+
+    // ───────── Debajo de la gráfica ─────────
+    const lista = (l, b, cuantos = 3) => {
+      const its = l.map(it => ({ ...it, p: it.tipo === 'pos' || it.tipo === 'alt' ? pcIt(it) : cambioRel(it.s, st.per, b) })).filter(i => i.p != null).sort((a, c) => c.p - a.p);
+      const mx = Math.max(...its.map(i => Math.abs(i.p)), .01);
+      const fila = i => { const w = Math.max(Math.abs(i.p) / mx * 50, .8);
+        return `<button type="button" class="fl-row" data-act="fila" data-id="${esc(i.id)}"><span class="nm">${esc(i.n)}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span>
+          <span class="fl-bar"><i style="left:${i.p >= 0 ? 50 : 50 - w}%;width:${w}%;background:var(${i.p >= 0 ? '--up' : '--down'})"></i></span><span class="pc ${cls(i.p)}">${pct(i.p)}</span></button>`; };
+      const nota = its.length > 1 && its[0].p < 0 ? '<div class="fl-nota">Todo baja: lo mejor es lo que menos baja.</div>' : its.length > 1 && its[its.length - 1].p > 0 ? '<div class="fl-nota">Todo sube: lo peor es lo que menos sube.</div>' : '';
+      if (st.todos || its.length <= cuantos * 2) return nota + `<div class="fl-t mejor">De mejor a peor</div>` + its.map(fila).join('') + (its.length > cuantos * 2 ? `<button type="button" class="ver-todo" data-act="todos">Ver menos</button>` : '');
+      return nota + `<div class="fl-t mejor">Lo mejor</div>${its.slice(0, cuantos).map(fila).join('')}<div class="fl-t peor">Lo peor</div>${its.slice(-cuantos).reverse().map(fila).join('')}<button type="button" class="ver-todo" data-act="todos">Ver los ${its.length}</button>`;
+    };
+    function analisisHTML(a, suelto) { return `<div class="${suelto ? '' : 'tarj '}ana">${a.f.map(x => `<p>${x}</p>`).join('')}${a.ap ? `<div class="aprende"><div class="t">${ICO.bombilla}Para aprender</div><p>${a.ap}</p></div>` : ''}</div>`; }
+    function cabecera(t, ayuda, sub) { return `<div class="m-head"><div><h3>${t}${ayuda ? ` <button type="button" class="ayuda" data-ayuda="${ayuda}" aria-label="Qué es">?</button>` : ''}</h3>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`; }
+
+    function renderBajo() {
+      const el = $('#bBajo');
+      if (st.sel) { el.innerHTML = detalleHTML(); return; }
+      let h = '';
+      const P = PER[st.per], cmpT = st.cmp ? 'frente al ' + NOMBRE[st.cmp] : P.t;
+      if (st.que === 'pos') h += `<section class="sec">${cabecera('Tu cartera', 'cartera', P.t)}${carteraHTML()}</section>`;
+      else if (st.que === 'alt') h += `<section class="sec">${cabecera('Tus posiciones y sus alternativas', 'alt', st.foco ? 'Toca tu posición otra vez para verlas todas' : 'Toca una posición para ver sus alternativas')}<div class="tarj" style="padding:6px">${altHTML()}</div></section>`;
+      else h += `<section class="sec">${cabecera('Lo mejor y lo peor', 'lista', cmpT)}<div class="tarj">${lista(items(), st.cmp)}</div></section>`;
+      const an = analisis();
+      h += `<section class="sec pleg${st.pleg.ana ? ' on' : ''}">${plegH('ana', 'Análisis', an.f[0].replace(/<[^>]+>/g, ''), 'analisis')}<div class="pleg-c"><div><div class="pleg-in">${analisisHTML(an, true)}</div></div></div></section>`;
+      el.innerHTML = h;
+    }
+    function carteraHTML() {
+      const ps = misPos();
+      if (!ps.length) return `<div class="tarj vacio">Aún no hay posiciones. Añádelas con el <b>+</b>.</div>`;
+      const val = ps.reduce((a, p) => a + valor(p), 0), inv = ps.reduce((a, p) => a + p.imp, 0);
+      const antes = ps.reduce((a, p) => a + valor(p) / (1 + cambioEur(p.s, st.per) / 100), 0), dv = val - antes, g = val - inv;
+      const ent = Math.floor(val), dec = Math.round((val - ent) * 100);
+      return `<div class="hero"><div class="lbl">${st.persona === 'Los dos' ? 'Vuestra cartera' : 'Cartera de ' + st.persona}</div>
+        <div class="num">${nfE.format(ent)}<span class="dec">,${String(dec).padStart(2, '0')} €</span></div>
+        <div class="chips"><span class="cmp">${PER[st.per].t}: <b>${dv >= 0 ? '+' : '−'}${eur(Math.abs(dv))}</b> (${pct(dv / antes * 100)})</span><span class="cmp">Desde que compraste: <b>${g >= 0 ? '+' : '−'}${eur(Math.abs(g))}</b> (${pct(g / inv * 100)})</span></div></div>
+        <div class="tarj" style="margin-top:12px;padding:6px">${ps.map(p => { const v = valor(p), gp = v - p.imp, c = cambioEur(p.s, st.per);
+          return `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span></span><span class="v">${eur(v)}</span>
+            <span class="s1">${gp >= 0 ? 'Ganas' : 'Pierdes'} ${eur(Math.abs(gp))} (${pct(gp / p.imp * 100)})</span><span class="s2 ${cls(c)}">${pct(c)}</span></button>`; }).join('')}</div>`;
+    }
+    // Cada posición, plegada; al tocarla se despliegan sus alternativas y la gráfica se queda solo con ellas
+    function altHTML() {
+      const ps = misPos(); if (!ps.length) return '<div class="vacio">Aún no hay posiciones.</div>';
+      return ps.map(p => {
+        const key = p.de + ':' + p.s, abierta = st.foco === key;
+        const mio = pcIt({ tipo: 'pos', s: p.s }), alts = altDe(p).filter(a => D.s[a]).map(a => ({ id: 'ALT:' + a, s: a, n: NOMBRE[a], p: pcIt({ tipo: 'alt', s: a }) })).sort((a, b) => b.p - a.p);
+        const mx = Math.max(Math.abs(mio), ...alts.map(a => Math.abs(a.p)), .01), mejores = alts.filter(a => a.p > mio).length;
+        const barra = (v, col) => { const w = Math.max(Math.abs(v) / mx * 50, .8); return `<span class="fl-bar"><i style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:var(${col})"></i></span>`; };
+        const cab = `<button type="button" class="alt-h" data-act="foco" data-f="${esc(key)}" aria-expanded="${abierta}"><span class="nm"><b>Tu ${esc(nCorto(p))}</b><small>${mejores ? `${mejores} de ${alts.length} van mejor` : `Ninguna de ${alts.length} va mejor`}</small></span>${barra(mio, '--acc')}<span class="pc ${cls(mio)}">${pct(mio)}</span>${ICO.chev}</button>`;
+        const filas = alts.map(i => `<button type="button" class="fl-row" data-act="fila" data-id="${esc(i.id)}"><span class="nm">${esc(i.n)}${i.p > mio ? '<span class="tag">mejor</span>' : ''}</span>${barra(i.p, i.p >= 0 ? '--up' : '--down')}<span class="pc ${cls(i.p)}">${pct(i.p)}</span></button>`).join('');
+        return `<div class="grupo-alt${abierta ? ' on' : ''}">${cab}<div class="pleg-c"><div>${filas}</div></div></div>`;
+      }).join('');
+    }
+
+    // ───────── Análisis con reglas (sin IA) ─────────
+    function analisis() {
+      const P = PER[st.per], f = [], sp = cambio('^GSPC', st.per), b = st.cmp;
+      const raro = l => { const r = l.map(it => ({ it, k: veces(it.s, st.per) })).filter(x => x.k >= 2).sort((a, c) => c.k - a.k)[0];
+        return r ? `<b>Lo raro:</b> ${esc(r.it.n)} ${frase(cambio(r.it.s, st.per))}, ${nf1.format(r.k)} veces más de lo que se mueve normalmente.` : null; };
+      const conRel = l => l.map(it => ({ ...it, p: cambioRel(it.s, st.per, b) })).sort((a, c) => c.p - a.p);
+      // De dónde sale y adónde va el dinero, sin decir «va hacia» algo que también baja
+      const mov = (mej, peo, min) => {
+        const nm = x => `<b>${esc(min ? x.n.toLowerCase() : x.n)}</b> (${pct(x.p)})`;
+        if (mej.p - peo.p <= P.umbral) return null;
+        if (b) {
+          if (peo.p >= 0) return `Todos lo hacen mejor que el ${esc(NOMBRE[b])}; lo que más, ${nm(mej)}.`;
+          if (mej.p <= 0) return `Todos lo hacen peor que el ${esc(NOMBRE[b])}: lo que mejor aguanta es ${nm(mej)} y lo que más se queda atrás, ${nm(peo)}.`;
+          return `Frente al ${esc(NOMBRE[b])}, el dinero sale de ${nm(peo)} y va hacia ${nm(mej)}.`;
+        }
+        if (peo.p >= 0) return `Sube todo, pero no igual: lo que más sube es ${nm(mej)} y lo que menos, ${nm(peo)}.`;
+        if (mej.p <= 0) return `Baja todo, pero no igual: lo que mejor aguanta es ${nm(mej)} y lo que más sufre, ${nm(peo)}.`;
+        return `El dinero sale de ${nm(peo)} y va hacia ${nm(mej)}.`;
+      };
+      const suben = (l, uno, varios) => { const n = l.filter(x => cambio(x.s, st.per) > 0).length; return n === 0 ? `No sube ningún ${uno}.` : n === l.length ? `Suben todos los ${varios}.` : `Suben ${n} de ${l.length} ${varios}.`; };
+      let ap = '';
+      if (st.que === 'sectores') {
+        const l = conRel(items()), mej = l[0], peo = l[l.length - 1];
+        f.push(`El S&P 500 ${frase(sp)} ${P.en}.`);
+        f.push(mov(mej, peo, true) || 'Todos los sectores se mueven parecido: no se ve un movimiento claro de dinero.');
+        f.push(suben(l, 'sector', 'sectores'));
+        const media = ss => ss.reduce((a, s) => a + cambio(s, st.per), 0) / ss.length, def = media(['XLP', 'XLU', 'XLV']), cic = media(['XLK', 'XLY', 'XLI', 'XLB', 'XLF']);
+        if (def - cic > P.umbral / 2) { f.push('Ganan los sectores defensivos (consumo básico, eléctricas, salud): el dinero se está protegiendo.'); ap = 'Consumo básico, eléctricas y salud son «defensivos»: la comida, la luz y las medicinas se compran aunque la economía vaya mal. Cuando ganan ellos, el dinero busca seguridad.'; }
+        else if (cic - def > P.umbral / 2) { f.push('Ganan los sectores que dependen de que la economía crezca (tecnología, consumo cíclico, industria): hay optimismo.'); ap = 'Tecnología, consumo cíclico, industria o materiales venden más cuando la economía crece. Cuando ganan ellos, el mercado es optimista.'; }
+        else ap = 'Si un sector lo hace mejor que el mercado durante semanas, suele ser que el dinero está entrando en él. Un solo día puede ser casualidad.';
+        const r = raro(items()); if (r) f.push(r);
+      } else if (st.que === 'temas') {
+        const oro = cambio('GLD', st.per), bon = cambio('TLT', st.per), chips = cambio('SMH', st.per), soft = cambio('IGV', st.per), peq = cambio('^RUT', st.per), usd = -cambio('EURUSD=X', st.per);
+        if (sp < 0 && (oro > 0 || bon > 0)) f.push(`La bolsa baja (S&P 500 ${pct(sp)}) y parte del dinero va a refugios: ${[oro > 0 && `oro ${pct(oro)}`, bon > 0 && `bonos ${pct(bon)}`].filter(Boolean).join(' y ')}.`);
+        else if (sp > 0 && oro < 0 && bon < 0) f.push(`Hay ganas de riesgo: la bolsa sube (S&P 500 ${pct(sp)}) y los refugios bajan.`);
+        else f.push(`La bolsa ${frase(sp)} ${P.en}; el oro ${frase(oro)} y los bonos ${frase(bon)}.`);
+        f.push(`Dentro de la tecnología ganan ${chips >= soft ? `los chips (${pct(chips)}) al software (${pct(soft)})` : `el software (${pct(soft)}) a los chips (${pct(chips)})`}.`);
+        if (peq - sp > P.umbral / 2) f.push('Las empresas pequeñas lo hacen mejor que las grandes: suele ser señal de optimismo con la economía.');
+        else if (sp - peq > P.umbral / 2) f.push('Las empresas pequeñas lo hacen peor que las grandes: el dinero prefiere lo grande y seguro.');
+        if (Math.abs(usd) >= P.umbral / 4) f.push(`El dólar ${usd > 0 ? 'sube' : 'baja'} un ${pctA(usd)} frente al euro: lo que tienes en EE. UU. vale ${usd > 0 ? 'un poco más' : 'un poco menos'} en euros.`);
+        const r = raro(items()); if (r) f.push(r);
+        ap = 'El oro y los bonos de EE. UU. son «refugios»: cuando hay miedo, parte del dinero sale de la bolsa y va hacia ellos. Si suben a la vez que cae la bolsa, el mercado tiene miedo.';
+      } else if (st.que === 'indices') {
+        const eu = cambio('^STOXX50E', st.per), ndx = cambio('^NDX', st.per), dji = cambio('^DJI', st.per), ibex = cambio('^IBEX', st.per), em = cambio('EEM', st.per), w = cambio('URTH', st.per);
+        f.push(`EE. UU. (S&P 500) ${frase(sp)} y Europa (Euro Stoxx 50) ${frase(eu)} ${P.en}.`);
+        if (Math.abs(ndx - dji) > P.umbral / 3) f.push(`Las tecnológicas (Nasdaq 100, ${pct(ndx)}) lo hacen ${ndx > dji ? 'mejor' : 'peor'} que el Dow Jones (${pct(dji)}), con más industria y banca.`);
+        f.push(`El IBEX 35 ${frase(ibex)}.`);
+        if (Math.abs(em - w) > P.umbral / 2) f.push(`Los países emergentes (${pct(em)}) lo hacen ${em > w ? 'mejor' : 'peor'} que los ricos (MSCI World, ${pct(w)}).`);
+        const r = raro(items()); if (r) f.push(r);
+        ap = 'Un índice es una cesta de empresas: el S&P 500 son las 500 más grandes de EE. UU. y el IBEX 35, las 35 más negociadas de España. Un fondo indexado compra la cesta entera.';
+      } else if (st.que === 'paises') {
+        const l = conRel(items()), mej = l[0], peo = l[l.length - 1];
+        f.push(mov(mej, peo, false) || 'Todos los países se mueven parecido.');
+        const ZONAS = { Europa: ['España', 'Alemania', 'Francia', 'Reino Unido', 'Italia', 'Países Bajos', 'Suiza'], Asia: ['Japón', 'China', 'India', 'Corea del Sur', 'Taiwán', 'Australia'], América: ['EE. UU.', 'Canadá', 'Brasil', 'México'] };
+        const z = Object.entries(ZONAS).map(([n, ps]) => [n, ps.reduce((a, p) => a + l.find(x => x.n === p).p, 0) / ps.length]).sort((a, c) => c[1] - a[1]);
+        f.push(`Por zonas, ${z[0][0]} va mejor y ${z[z.length - 1][0]} peor.`);
+        const es = l.find(x => x.n === 'España'); f.push(`España (IBEX 35) ${frase(es.p)}.`);
+        f.push(suben(l, 'país', 'países'));
+        ap = 'Cada índice va en su moneda. Si inviertes desde España en otro país, también te afecta lo que suba o baje su moneda frente al euro.';
+      } else if (st.que === 'pos') {
+        const ps = misPos(); if (!ps.length) return { f: ['Cuando apuntes posiciones, aquí te contaré cómo van.'], ap: 'Una posición es lo que tienes de una acción o un fondo: cuánto pusiste y a qué precio medio compraste.' };
+        const val = ps.reduce((a, p) => a + valor(p), 0), antes = ps.reduce((a, p) => a + valor(p) / (1 + cambioEur(p.s, st.per) / 100), 0), inv = ps.reduce((a, p) => a + p.imp, 0), dv = val - antes;
+        f.push(`Tu cartera vale <b>${eur(val)}</b> y ${P.en} ${dv >= 0 ? 'gana' : 'pierde'} ${eur(Math.abs(dv))} (${pct(dv / antes * 100)}).`);
+        const l = ps.map(p => ({ n: p.n, s: p.s, p: cambioEur(p.s, st.per) })).sort((a, c) => c.p - a.p);
+        if (l.length > 1) f.push(`Lo que mejor va es ${esc(l[0].n)} (${pct(l[0].p)}); lo que peor, ${esc(l[l.length - 1].n)} (${pct(l[l.length - 1].p)}).`);
+        const tot = (val / antes - 1) * 100, spE = cambioEur('^GSPC', st.per); f.push(`Lo hace ${tot > spE ? 'mejor' : 'peor'} que el S&P 500 pasado a euros (${pct(spE)}).`);
+        f.push(`Desde que compraste, ${val >= inv ? 'ganas' : 'pierdes'} ${eur(Math.abs(val - inv))} (${pct((val / inv - 1) * 100)}).`);
+        const r = raro(l.map(x => ({ n: x.n, s: x.s }))); if (r) f.push(r.replace('<b>Lo raro:</b>', '<b>Ojo:</b>'));
+        const chips = ps.filter(p => K.temas[0][2].includes(p.s));
+        ap = chips.length > 1 ? `${chips.map(p => esc(p.n)).join(' y ')} son empresas de chips: cuando ese sector se mueve, se mueven a la vez. Es parecido a tener dos veces lo mismo.` : 'Tener cosas de sectores y países distintos hace que un mal día de una pese menos en el total.';
+      } else {
+        const ps = misPos().filter(p => !st.foco || p.de + ':' + p.s === st.foco); if (!ps.length) return { f: ['Cuando apuntes posiciones, aquí las compararé con otras parecidas.'], ap: '' };
+        for (const p of ps) {
+          const mio = pcIt({ tipo: 'pos', s: p.s }), alts = altDe(p).filter(a => D.s[a]).map(a => ({ n: NOMBRE[a], p: pcIt({ tipo: 'alt', s: a }) })).sort((a, c) => c.p - a.p), m = alts[0], yo = esc(nCorto(p));
+          if (!m) continue;
+          const mejores = alts.filter(a => a.p > mio).length;
+          if (m.p > mio + P.umbral / 3) f.push(`${P.En}, <b>${esc(m.n)}</b> (${pct(m.p)}) lo ha hecho bastante mejor que tu ${yo} (${pct(mio)}).`);
+          else if (mejores) f.push(`Tu ${yo} (${pct(mio)}) va a la par con sus alternativas: la mejor, ${esc(m.n)}, solo le saca ${nf.format(m.p - mio)} puntos.`);
+          else f.push(`Tu ${yo} (${pct(mio)}) lo hace mejor que todas sus alternativas ${P.en}.`);
+        }
+        ap = 'Que otra haya subido más no quiere decir que vaya a seguir haciéndolo. Esto sirve para comparar, no es un consejo de compra.';
+      }
+      return { f, ap };
+    }
+
+    // ───────── Lo que sale al tocar un punto ─────────
+    function buscaItem(id) {
+      if (id.startsWith('ALT:')) { const s = id.slice(4); return { id, s, n: NOMBRE[s], tipo: 'alt' }; }
+      if (id.startsWith('POS:')) { const [, de, s] = id.split(/:(.+?):/).length === 3 ? ['', ...id.slice(4).split(/:(.*)/)] : []; const p = misPos().find(x => x.de === de && x.s === s); return p && { id, s, n: p.n, tipo: 'pos', pos: p }; }
+      return puntos().find(x => x.id === id) || items().find(x => x.id === id) || (D.s[id] ? { id, s: id, n: NOMBRE[id], tipo: 'indice', hijos: (K.indices.find(x => x[0] === id) || [])[2] } : null);
+    }
+    function detalleHTML() {
+      const it = buscaItem(st.sel); if (!it) { st.sel = null; return ''; }
+      const P = PER[st.per], b = st.cmp, esPos = it.tipo === 'pos', p = pcIt(it);
+      const pts = camino(it.s, st.per, b, enEuros(it)), k = zonaK(pts[pts.length - 1]);
+      let h = `<section class="sec"><div class="sel-h"><div class="nm"><b>${esc(it.n)}</b><span>${P.t}${b ? ' · frente al ' + esc(NOMBRE[b]) : enEuros(it) ? ' · en euros' : ''}</span></div><span class="pc ${cls(p)}">${pct(p)}</span><button type="button" class="cerrar" data-act="cerrar" aria-label="Cerrar">${ICO.x}</button></div>`;
+      const qe = it.tipo === 'pais' ? `Su índice principal es el ${esc(NOMBRE[it.s])}.` : QUE_ES[it.s];
+      if (qe) h += `<div class="quees"><b>¿Qué es?</b> ${qe}</div>`;
+      h += '</section>';
+      // Análisis de esto
+      const f = [], pa = b ? cambio(it.s, st.per) : p, sp = cambio('^GSPC', st.per);
+      f.push(`Está en «${Qs()[k].t}»: ${zonaFrase(k).charAt(0).toLowerCase() + zonaFrase(k).slice(1)}`);
+      if (!b && it.s !== '^GSPC') f.push(`${P.En} ${frase(pa)}: lo hace ${pa > sp ? 'mejor' : 'peor'} que el S&P 500 (${pct(sp)}).`);
+      const v = veces(it.s, st.per); if (v >= 2) f.push(`<b>Lo raro:</b> se mueve ${nf1.format(v)} veces más de lo normal.`);
+      const hs = (it.hijos || []).map(s => ({ id: s, s, n: NOMBRE[s] || s, p: cambioRel(s, st.per, b) })).filter(x => x.p != null).sort((a, c) => c.p - a.p);
+      const faltanH = it.tipo === 'pais' ? [] : (it.hijos || []).filter(s => !D.s[s] && !D.c[s] && !compsSin.has(s));
+      if (faltanH.length) pideComps(faltanH);
+      if (hs.length > 1 && it.tipo !== 'pais') {
+        const n = hs.filter(x => cambio(x.s, st.per) > 0).length;
+        f.push(`${n === 0 ? 'Bajan todas sus grandes empresas' : n === hs.length ? 'Suben todas sus grandes empresas' : `Suben ${n} de sus ${hs.length} mayores empresas`}. La que mejor va es ${esc(hs[0].n)} (${pct(hs[0].p)}) y la que peor, ${esc(hs[hs.length - 1].n)} (${pct(hs[hs.length - 1].p)}).`);
+      }
+      if (esPos) { const pp = it.pos, val = valor(pp); f.push(`Tienes ${nf.format(pp.imp / pp.pm)} participaciones a ${nf.format(pp.pm)} € de precio medio. Hoy valen ${eur(val)}: ${val >= pp.imp ? 'ganas' : 'pierdes'} ${eur(Math.abs(val - pp.imp))}.`); }
+      h += `<section class="sec">${cabecera('Análisis de ' + esc(it.n), 'analisis')}${analisisHTML({ f, ap: Qs()[k].e })}</section>`;
+      // Lo que tiene dentro
+      if (it.tipo === 'pais') h += `<section class="sec">${cabecera('Sus índices', null, P.t)}<div class="tarj">${lista(hs.map(x => ({ ...x, tipo: 'indice' })), null, 9)}</div></section>`;
+      else if (faltanH.length && hs.length < 2) h += `<section class="sec">${cabecera('Sus empresas', null, P.t)}<div class="tarj vacio">${compsError || 'Cargando sus empresas…'}</div></section>`;
+      else if (hs.length) h += `<section class="sec">${cabecera(it.tipo === 'indice' ? 'Sus empresas' : 'Sus empresas', null, P.t + (b ? ' · frente al ' + esc(NOMBRE[b]) : '') + (hs.length < 30 ? ' · las mayores' : ''))}<div class="tarj">${lista(hs.map(x => ({ ...x, tipo: 'emp' })), b)}</div></section>`;
+      if (esPos || it.tipo === 'alt') {
+        const ref = esPos ? it.s : it.s, alts = altDe(esPos ? it.pos : { s: ref }).filter(a => D.s[a]);
+        if (alts.length) h += `<section class="sec">${cabecera('Alternativas parecidas', 'alt', P.t)}<div class="tarj">${lista([{ id: it.id, s: it.s, n: 'Tu ' + it.n, tipo: esPos ? 'pos' : 'alt' }, ...alts.map(a => ({ id: 'ALT:' + a, s: a, n: NOMBRE[a], tipo: 'alt' }))], b, 9)}</div></section>`;
+      }
+      return h;
+    }
+
+    // ───────── Duelo (plegado salvo que haya algo que ver) ─────────
+    const PAREJAS = [['SMH', 'IGV'], ['NVDA', 'AMD'], ['MU', '000660.KS'], ['^NDX', '^DJI'], ['GLD', '^GSPC'], ['^RUT', '^GSPC'], ['XLK', 'XLU'], ['XLE', 'XLK'], ['NVDA', 'AVGO'], ['^IBEX', '^GDAXI']];
+    function buscaDuelo() {
+      let mejor = null;
+      for (const [a, c] of PAREJAS) {
+        const pa = cambio(a, 'hoy'), pc = cambio(c, 'hoy'), na = normal(a, 'hoy'), nc = normal(c, 'hoy');
+        if (pa * pc < 0 && Math.abs(pa) >= .8 * na && Math.abs(pc) >= .8 * nc && Math.abs(pa - pc) >= 2) { const d = Math.abs(pa - pc); if (!mejor || d > mejor.d) mejor = { a, c, d, pa, pc }; }
+      }
+      return mejor;
+    }
+    const DU_GRUPOS = () => [['Tus posiciones', misPos().map(p => p.s)], ['Índices', K.indices.map(x => x[0])], ['Sectores', K.sectores.map(x => x[0])], ['Temas y refugios', K.temas.map(x => x[0])], ['Alternativas', [...new Set(Object.values(K.alternativas).flat())]]];
+    function renderDuelo() {
+      const el = $('#bDuelo'), A = st.dA, B = st.dB;
+      if (!D || !D.s[A] || !D.s[B]) { el.innerHTML = ''; return; }
+      el.classList.toggle('on', !!st.pleg.duelo);
+      const pa = cambio(A, st.dPer), pb = cambio(B, st.dPer), [n, t] = contra(A, B);
+      el.innerHTML = `${plegH('duelo', 'Duelo', st.motivo ? `Hoy van a la contra: ${esc(NOMBRE[A])} ${pct(pa)} y ${esc(NOMBRE[B])} ${pct(pb)}` : `${esc(NOMBRE[A])} frente a ${esc(NOMBRE[B])}`, 'duelo')}
+        <div class="pleg-c"><div><div class="pleg-in">${st.motivo ? `<div class="motivo">${st.motivo}</div>` : ''}
+          <div class="du-pills">${pill('dA', '--ca', true, pa)}<button type="button" class="swap" data-act="swap" aria-label="Cambiar de lado">${ICO.swap}</button>${pill('dB', '--cb', false, pb)}</div>
+          <div class="du-per">${Object.entries(PER).map(([k, o]) => `<button type="button" data-act="duper" data-v="${k}" class="${st.dPer === k ? 'on' : ''}">${o.t}</button>`).join('')}</div>
+          <div class="du-g"><svg></svg><div class="du-tip"></div></div>
+          <p class="contra">En el último mes fueron en sentido contrario <b>${n} de ${t} días</b>.</p></div></div></div>`;
+      const g = $('.du-g', el);
+      g.onpointermove = g.onpointerdown = duPuntero;
+      g.onpointerleave = () => { $('.du-tip', g).classList.remove('on'); $$('.cur, .ca, .cb', g).forEach(e => e.setAttribute('visibility', 'hidden')); };
+      requestAnimationFrame(dibujaDuelo);
+    }
+    function pill(lado, color, izq, p) {
+      return `<div class="du-w"><button type="button" class="du-p" data-act="pick" data-l="${lado}" data-menu style="--c:var(${color})"><span class="nm"><i></i><em>${esc(NOMBRE[st[lado]])}</em>${ICO.abre}</span><span class="pc ${cls(p)}">${pct(p)}</span></button><div class="menu${izq ? ' izq' : ''}"></div></div>`;
+    }
+    function contra(a, b) {
+      const A = D.s[a].dia, B = D.s[b].dia, L = A.t.length - 1; let n = 0, t = 0;
+      for (let j = L - 20; j <= L; j++) { const ra = A.v[j] / A.v[j - 1] - 1, b1 = valorEn(B, A.t[j]), b0 = valorEn(B, A.t[j - 1]); if (!ra || !b1 || !b0 || b1 === b0) continue; t++; if (ra * (b1 / b0 - 1) < 0) n++; }
+      return [n, t];
+    }
+    function serieDuelo(s, per) {
+      const X = D.s[s], ser = X[SERIE[per]];
+      if (per === 'hoy') return [{ t: ser.t[0] - 5, v: 0 }, ...ser.t.map((t, i) => ({ t, v: (ser.v[i] / X.pc - 1) * 100 }))];
+      const n = per === 'sem' ? ser.t.length : per === 'mes' ? 22 : ser.t.length, i0 = ser.t.length - n, b0 = per === 'sem' ? base(s, 'sem') : ser.v[i0];
+      return ser.t.slice(i0).map((t, i) => ({ t, v: (ser.v[i0 + i] / b0 - 1) * 100 }));
+    }
+    function dibujaDuelo() {
+      const g = $('#bDuelo .du-g'); if (!g || !g.clientWidth) return;
+      const W = g.clientWidth, H = 140, A = serieDuelo(st.dA, st.dPer), B = serieDuelo(st.dB, st.dPer);
+      const t0 = Math.min(A[0].t, B[0].t), t1 = Math.max(A[A.length - 1].t, B[B.length - 1].t);
+      const vs = [...A, ...B].map(p => p.v); let mn = Math.min(0, ...vs), mx = Math.max(0, ...vs); const pd = (mx - mn) * .1 || .5; mn -= pd; mx += pd;
+      const X = t => (t - t0) / (t1 - t0 || 1) * W, Y = v => H - (v - mn) / (mx - mn) * H, d = s => s.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+      const ua = A[A.length - 1], ub = B[B.length - 1], svg = $('svg', g);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = `<line class="cero" x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}"/><text class="cero-t" x="0" y="${Y(0) - 5}">0 %</text>
+        <path class="l" d="${d(B)}" stroke="var(--cb)"/><path class="l" d="${d(A)}" stroke="var(--ca)"/>
+        <circle cx="${X(ua.t)}" cy="${Y(ua.v)}" r="4" fill="var(--ca)"/><circle cx="${X(ub.t)}" cy="${Y(ub.v)}" r="4" fill="var(--cb)"/>
+        <line class="cur" y1="0" y2="${H}" visibility="hidden"/><circle class="ca" r="4.5" fill="var(--ca)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><circle class="cb" r="4.5" fill="var(--cb)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+      st.du = { A, B, X, Y, W, t0, t1 };
+    }
+    function duPuntero(e) {
+      const g = e.currentTarget, r = g.getBoundingClientRect(), { A, B, X, Y, W, t0, t1 } = st.du, t = t0 + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (t1 - t0);
+      const antes = s => { let o = s[0]; for (const p of s) { if (p.t <= t) o = p; else break; } return o; }, a = antes(A), b = antes(B);
+      const cur = $('.cur', g), ca = $('.ca', g), cb = $('.cb', g);
+      cur.setAttribute('x1', X(t)); cur.setAttribute('x2', X(t)); ca.setAttribute('cx', X(a.t)); ca.setAttribute('cy', Y(a.v)); cb.setAttribute('cx', X(b.t)); cb.setAttribute('cy', Y(b.v));
+      [cur, ca, cb].forEach(x => x.setAttribute('visibility', 'visible'));
+      const tip = $('.du-tip', g);
+      tip.innerHTML = `<small>${st.dPer === 'hoy' ? hm(t) : st.dPer === 'sem' ? fecha(t) + ' ' + hm(t) : fecha(t)}</small><i style="background:var(--ca)"></i>${pct(a.v)} &nbsp; <i style="background:var(--cb)"></i>${pct(b.v)}`;
+      tip.style.left = Math.max(70, Math.min(W - 70, X(t))) + 'px'; tip.classList.add('on');
+    }
+
+    // ───────── Noticias ─────────
+    const ahoraMin = () => Math.round(Date.now() / 60000);
+    const hace = m => { const d = ahoraMin() - m; return d < 60 ? `hace ${Math.max(1, d)} min` : d < 1440 ? `hace ${Math.round(d / 60)} h` : `hace ${Math.round(d / 1440)} días`; };
+    let NEWS = {}, newsHora = 0, newsCargando = false, newsError = '';
+    const consultaNoti = p => (/^ETF /.test(p.n) ? p.n.slice(4) : p.n).slice(0, 60);
+    async function cargaNoticias(forzar) {
+      const ps = misPos(); if (!ps.length || newsCargando) return;
+      if (!forzar && ps.every(p => NEWS[p.s]) && Date.now() - newsHora < 30 * 60000) return;
+      newsCargando = true; renderNoti();
+      try {
+        const l = [...new Map(ps.map(p => [p.s, [p.s, consultaNoti(p)]])).values()].slice(0, 10);
+        Object.assign(NEWS, await apiT('apiBolsaNoticias', l)); newsHora = Date.now(); newsError = '';
+      } catch (e) { newsError = esDeRed(e) ? 'Sin conexión: no puedo traer los titulares.' : 'No he podido traer los titulares.'; }
+      newsCargando = false; renderNoti();
+    }
+    function renderNoti() {
+      const el = $('#bNoti'); if (!el) return;
+      const ps = misPos(), syms = [...new Set(ps.map(p => p.s))].filter(s => NEWS[s] && NEWS[s].length);
+      el.classList.toggle('on', !!st.pleg.noti);
+      let sub, cuerpo;
+      if (!syms.length) {
+        sub = !ps.length ? 'Aún no hay posiciones' : newsCargando ? 'Buscando titulares…' : newsError ? 'Sin conexión' : 'Sin titulares';
+        cuerpo = `<div class="vacio">${!ps.length ? 'Cuando apuntes posiciones, aquí saldrán sus noticias.' : newsCargando ? 'Buscando titulares…' : newsError || 'No hay titulares de tus posiciones.'}</div>`;
+      } else {
+        if (st.notiF !== 'todas' && !syms.includes(st.notiF)) st.notiF = 'todas';
+        const todas = syms.flatMap(s => NEWS[s].map(n => ({ ...n, s }))).sort((a, c) => c.h - a.h);
+        const ns = (st.notiF === 'todas' ? todas : todas.filter(n => n.s === st.notiF)).slice(0, 8);
+        sub = `${todas.length} titulares · el último, ${hace(todas[0].h)}`;
+        cuerpo = `<div class="n-chips">${['todas', ...syms].map(s => `<button type="button" data-act="notif" data-v="${esc(s)}" class="${st.notiF === s ? 'on' : ''}">${s === 'todas' ? 'Todas' : esc(nCorto(ps.find(p => p.s === s)))}</button>`).join('')}</div>
+          <div>${ns.map(n => `<a class="noti" href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(n.t)}</b><span>${st.notiF === 'todas' ? `<i>${esc(nCorto(ps.find(p => p.s === n.s)))}</i> · ` : ''}${esc(n.f)} · ${hace(n.h)}</span></a>`).join('')}</div>`;
+      }
+      el.innerHTML = plegH('noti', 'Noticias de tus posiciones', sub, 'noticias') + `<div class="pleg-c"><div><div class="pleg-in">${cuerpo}</div></div></div>`;
+    }
+
+    // ───────── Hojas: explicaciones y nueva posición ─────────
+    const AYUDA = {
+      tend: () => `<h4>Cómo leer la Tendencia</h4><p>Cada punto es un sector, un tema, un índice, un país o una de tus inversiones. <b>Los anillos son tus posiciones.</b></p>
+        <p><b>De lado:</b> a la derecha, lo que sube en el periodo elegido; a la izquierda, lo que baja. Cuanto más lejos del centro, más se ha movido.</p>
+        <p><b>De arriba abajo:</b> si en el último tramo (la última hora, el último día, la última semana o el último mes, según el periodo) va a más o a menos.</p>
+        <div class="zonas">${Object.values(Qs()).map(z => `<div style="--z:${z.c}"><b>${z.t}.</b> ${z.e}</div>`).join('')}</div>
+        <p>Arriba, las cajas: <b>el ojo</b> elige qué ver, <b>el reloj</b> el periodo, <b>la balanza</b> con qué comparar y <b>el check</b> si salen tus posiciones.</p>
+        <p>La barra de la derecha hace zoom: al subirla se acerca a donde están los puntos. Con zoom, arrastra con el dedo para moverte por la gráfica.</p>
+        <p>La cola es el camino que ha hecho; dale a <b>▶</b> para verlo moverse. Con «Comparar con» todo se mide frente a un índice: a la derecha queda lo que lo hace mejor que él.</p><p>Toca un punto para ver qué es, su análisis y lo que tiene dentro.</p>`,
+      lista: () => `<h4>Lo mejor y lo peor</h4><p>Lo que más ha subido y lo que más ha bajado de lo que estás viendo, en el periodo elegido. Si comparas con un índice, es la diferencia frente a él.</p><p>Toca una fila para verla en detalle.</p>`,
+      analisis: () => `<h4>El análisis</h4><p>Lo escribe la app con reglas fijas a partir de los números, sin IA. Cuenta lo que ha pasado, no lo que va a pasar, y <b>no es un consejo</b> de compra o venta.</p><p>«Lo raro» compara el movimiento con lo que esa cosa se mueve normalmente: que los chips se muevan un 3 % es habitual; que lo haga Coca-Cola, no.</p>`,
+      cartera: () => `<h4>Tu cartera</h4><p>Lo que valen hoy tus posiciones en euros, lo que han ganado o perdido en el periodo y desde que compraste (con tu importe y tu precio medio).</p><p>Va en euros, como en Trade Republic. Si una acción cotiza en dólares, su cambio en euros también recoge lo que se ha movido el dólar: si el dólar sube, lo que tienes en EE. UU. vale más.</p><p>Toca una posición para cambiarla o borrarla.</p>`,
+      alt: () => `<h4>Alternativas parecidas</h4><p>Para cada posición, otras del mismo tipo: empresas del mismo negocio o fondos indexados parecidos. Así ves si otra lo está haciendo mejor. Todo en euros, para comparar lo mismo.</p><p>Es para comparar, <b>no es un consejo</b>: que algo haya subido más no quiere decir que vaya a seguir.</p>`,
+      noticias: () => `<h4>Noticias de tus posiciones</h4><p>Titulares de Google Noticias, en español, sobre lo que tienes. Toca uno para leerlo en su web.</p>`,
+      duelo: () => `<h4>Duelo</h4><p>Dos cosas frente a frente, saliendo de 0 %. Sirve para ver si van juntas o a la contra.</p>`,
+    };
+    // Las hojas se cierran también con el «atrás» del móvil (capas de la app)
+    let hojaOn = false, hojaN = 0;
+    function abreHoja(html) {
+      hojaN++;
+      $('#bHoja').innerHTML = '<div class="asa"></div>' + html; $('#bVelo').classList.add('on'); $('#bHoja').classList.add('on');
+      if (!hojaOn) { hojaOn = true; abrirCapa(() => { hojaOn = false; $('#bVelo').classList.remove('on'); $('#bHoja').classList.remove('on'); }); }
+    }
+    function cierraHoja() { if (hojaOn) cerrarCapa(); }
+    const num = s => { const v = parseFloat(String(s).replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
+    function hojaPosicion(ed) {
+      const quien = ed ? ed.de : st.persona === 'Los dos' ? (perfil() || 'Sergio') : st.persona;
+      abreHoja(`<h4>${ed ? 'Cambiar posición' : 'Nueva posición'}</h4>
+        <div class="seg" id="bQuien">${['Sergio', 'Inés'].map(p => `<button type="button" data-v="${p}" class="${p === quien ? 'on' : ''}">${p}</button>`).join('')}</div>
+        <label class="campo"><span>ISIN</span><input id="bIsin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="p. ej. US5951121038" value="${ed ? esc(ed.isin) : ''}"><span class="ayudita" id="bIsinA">Lo ves en Trade Republic, en la ficha de cada valor.</span></label>
+        <div class="dos"><label class="campo"><span>Importe invertido (€)</span><input id="bImp" inputmode="decimal" value="${ed ? nf.format(ed.imp) : ''}"></label>
+        <label class="campo"><span>Precio medio (€)</span><input id="bPm" inputmode="decimal" value="${ed ? nf.format(ed.pm) : ''}"></label></div>
+        <div class="campo"><span class="ayudita" id="bCalc"></span></div>
+        <div class="btns">${ed ? '<button type="button" class="btn sec" id="bBorrar">Borrar</button>' : ''}<button type="button" class="btn pri" id="bOk" disabled>Guardar</button></div>`);
+      const yo = hojaN, viva = () => hojaN === yo && hojaOn;
+      let de = quien, hit = ed ? { s: ed.s, n: ed.n, nl: ed.nl, tipo: ed.tipo, sector: ed.sector } : null, ultimo = ed ? ed.isin : '', buscando = '', fallo = '', guardando = false, seguro = false;
+      $('#bHoja').dataset.v = de;
+      $$('#bQuien button').forEach(b => b.onclick = () => { de = b.dataset.v; $('#bHoja').dataset.v = de; $$('#bQuien button').forEach(x => x.classList.toggle('on', x === b)); });
+      const comprueba = () => {
+        const isin = $('#bIsin').value.trim().toUpperCase(), imp = num($('#bImp').value), pm = num($('#bPm').value), a = $('#bIsinA');
+        if (isin !== ultimo) { ultimo = isin; hit = null; fallo = ''; if (/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) busca(isin); }
+        a.className = 'ayudita' + (hit ? ' ok' : '');
+        a.textContent = hit ? '✓ ' + hit.n : buscando && buscando === isin ? 'Buscando…' : isin.length === 12 ? (fallo || 'No lo encuentro. Revisa el ISIN.') : 'Lo ves en Trade Republic, en la ficha de cada valor.';
+        const px = hit && D && D.s[hit.s] ? precioEur(hit.s) : null, n = L.participaciones(imp, pm);
+        $('#bCalc').textContent = hit && imp > 0 && pm > 0 ? `Son ${nf.format(n)} participaciones.${px ? ` Hoy valdrían ${eur(n * px)}.` : ''}` : '';
+        $('#bOk').disabled = guardando || !(hit && imp > 0 && pm > 0);
+        $('#bOk').textContent = guardando ? 'Guardando…' : 'Guardar';
+        return { isin, imp, pm };
+      };
+      async function busca(isin) {
+        buscando = isin;
+        try {
+          const l = await apiT('apiBolsaBuscar', isin), x = l && l[0];
+          if (!viva() || ultimo !== isin) return;
+          hit = x ? { s: x.s, n: nombrePos(x.s, x.n, x.tipo), nl: x.n, tipo: x.tipo, sector: x.sector } : null;
+        } catch (e) { if (!viva() || ultimo !== isin) return; fallo = esDeRed(e) ? 'Sin conexión: no puedo buscarlo.' : sinServidor(e) ? 'Falta actualizar el servidor: aún no puedo buscarlo.' : 'No he podido buscarlo. Inténtalo otra vez.'; }
+        buscando = ''; comprueba();
+      }
+      const guarda = async op => {
+        guardando = true; comprueba();
+        try { cargarServidor(await apiT('apiPosicion', op)); cierraHoja(); st.sel = null; st.idx = null; repintar(); }
+        catch (e) { guardando = false; aviso(esDeRed(e) ? 'Sin conexión: no se ha guardado' : sinServidor(e) ? 'Falta actualizar el servidor: no se ha guardado' : 'No se ha guardado: ' + e.message); if (viva()) comprueba(); }
+      };
+      ['#bIsin', '#bImp', '#bPm'].forEach(q => $(q).oninput = comprueba); comprueba();
+      $('#bOk').onclick = () => {
+        const { isin, imp, pm } = comprueba(); if (!hit || guardando) return;
+        guarda({ id: ed ? ed.id : '', persona: de, isin, simbolo: hit.s, nombre: hit.nl || hit.n, tipo: hit.tipo || '', sector: hit.sector || '', importe: imp, precio: pm });
+      };
+      // Borrar pide un segundo toque
+      if (ed) $('#bBorrar').onclick = () => { if (guardando) return; if (!seguro) { seguro = true; $('#bBorrar').textContent = '¿Seguro?'; return; } guarda({ id: ed.id, borrar: true }); };
+    }
+
+    // ───────── Toques ─────────
+    function alToque(e) {
+      if (e.target.closest('[data-cerrar]')) return cerrarCapa();
+      const ay = e.target.closest('[data-ayuda]'); if (ay) { abreHoja(AYUDA[ay.dataset.ayuda]() + '<div class="btns"><button type="button" class="btn neutro" data-cierra>Entendido</button></div>'); $('[data-cierra]').onclick = cierraHoja; return; }
+      const z = e.target.closest('[data-zona]'); if (z) { const q = Qs()[z.dataset.zona]; abreHoja(`<h4 style="color:${q.c}">${q.t}</h4><p>${q.e}</p><p>En «${PER[st.per].t}», el último tramo es ${PER[st.per].tramoT}.</p><div class="btns"><button type="button" class="btn neutro" data-cierra>Entendido</button></div>`); $('[data-cierra]').onclick = cierraHoja; return; }
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if ((a === 'pt' || a === 'fondo') && Date.now() - st.arr < 400) return;   // venía de arrastrar la gráfica
+      if (a === 'pt' || a === 'fila') { const id = b.dataset.id; st.sel = st.sel === id ? null : id; posTend(); renderBajo(); if (st.sel && a === 'fila') $('#bTend').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (a === 'fondo' || a === 'cerrar') { st.sel = null; posTend(); renderBajo(); }
+      else if (a === 'play') togglePlay();
+      else if (a === 'todos') { st.todos = !st.todos; renderBajo(); }
+      else if (a === 'editar') { const p = st.pos[b.dataset.de].find(x => x.s === b.dataset.s); hojaPosicion({ ...p, de: b.dataset.de }); }
+      else if (a === 'plegar') { const p = b.dataset.p; st.pleg[p] = !st.pleg[p]; b.closest('.pleg').classList.toggle('on', st.pleg[p]); b.setAttribute('aria-expanded', st.pleg[p]); if (p === 'duelo' && st.pleg[p]) requestAnimationFrame(dibujaDuelo); if (p === 'noti' && st.pleg[p]) cargaNoticias(); }
+      else if (a === 'foco') {
+        st.foco = st.foco === b.dataset.f ? null : b.dataset.f; st.sel = null; st.idx = null; st.zoom = 1; st.cen = null;
+        renderTend(); renderBajo();
+        const g = st.foco && $(`#bBajo .alt-h[data-f="${CSS.escape(st.foco)}"]`); if (g) { const gr = g.parentElement; gr.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => gr.classList.add('on'))); }
+      }
+      else if (a === 'zmas') zoomA(st.zoom * 1.6);
+      else if (a === 'zmenos') zoomA(st.zoom / 1.6);
+      else if (a === 'swap') { [st.dA, st.dB] = [st.dB, st.dA]; st.motivo = ''; renderDuelo(); }
+      else if (a === 'duper') { st.dPer = b.dataset.v; renderDuelo(); }
+      else if (a === 'pick') abre(b.nextElementSibling, menuHTML(DU_GRUPOS().map(([t, l]) => ({ t, k: b.dataset.l, ops: [...new Set(l)].filter(s => D.s[s]).map(s => ({ v: s, t: esc(NOMBRE[s]), on: st[b.dataset.l] === s })) })).filter(g => g.ops.length)),
+        (k, v) => { const otro = k === 'dA' ? 'dB' : 'dA'; if (st[otro] === v) st[otro] = st[k]; st[k] = v; st.motivo = ''; renderDuelo(); });
+      else if (a === 'notif') { st.notiF = b.dataset.v; renderNoti(); }
+    }
+
+    // ───────── Datos, montaje y pintado ─────────
+    const BK = 'gastos_bolsa_v1';
+    let cargando = false, ultima = 0, errorDatos = '', montado = false;
+    const sinServidor = e => /Función desconocida/.test((e && e.message) || '');
+    const TXT_SERVIDOR = 'Falta actualizar el servidor de la app (Apps Script) para la Bolsa. En cuanto esté, saldrán aquí los datos.';
+    const compsPedidos = new Set(), compsSin = new Set(); let compsError = '';
+    const abierta = () => RAIZ().classList.contains('on');
+    const desdelta = a => { let p = 0; return a.map((d, i) => (p = i ? p + d : d)); };
+    function guardaD() { ls.set(BK, JSON.stringify(D)); }
+    function leeGuardado() {
+      if (D) return;
+      try { const x = JSON.parse(ls.get(BK) || 'null'); if (x && x.s && x.hora) { D = { hora: x.hora, s: x.s, c: x.c || {} }; trasDatos(); } } catch (e) {}
+    }
+    function ponDatos(r) {
+      if (!D && !Object.keys((r && r.s) || {}).length) throw new Error('Sin datos de Yahoo');
+      const s = {};
+      for (const [k, x] of Object.entries(r.s || {})) { if (r.dt) for (const se of ['hoy', 'sem', 'dia']) if (x[se]) x[se].t = desdelta(x[se].t); s[k] = x; }
+      D = { hora: r.hora, s: Object.assign({}, D ? D.s : {}, s), c: Object.assign({}, D ? D.c : {}, r.c || {}) };
+      guardaD(); trasDatos();
+    }
+    function trasDatos() {
+      for (const k in memo) delete memo[k];
+      cargaPos(); nombres();
+      if (!st.dA || !D.s[st.dA] || !D.s[st.dB]) eligeDuelo();
+    }
+    // El duelo va siempre plegado; si hoy hay una pareja que va a la contra con fuerza, la elige y lo dice en la cabecera
+    function eligeDuelo() {
+      const m = buscaDuelo();
+      if (m) { st.dA = m.a; st.dB = m.c; st.motivo = `Hoy ${esc(NOMBRE[m.a])} (${pct(m.pa)}) y ${esc(NOMBRE[m.c])} (${pct(m.pc)}) van en sentido contrario, y los dos se mueven más de lo normal.`; }
+      else { st.dA = 'SMH'; st.dB = 'IGV'; st.motivo = ''; }
+    }
+    // Todo lo que puede salir como punto: el catálogo, vuestras posiciones con sus alternativas y los cambios de moneda que hagan falta
+    function principales() {
+      const l = [...K.sectores.map(x => x[0]), ...K.temas.map(x => x[0]), ...K.indices.map(x => x[0]), ...K.paises.flatMap(x => x[1]), ...K.comparar.map(x => x[0]),
+        ...Object.keys(K.alternativas), ...Object.values(K.alternativas).flat(), ...PAREJAS.flat(), 'EURUSD=X', 'EURKRW=X'];
+      for (const p of todasPos()) { l.push(p.s, ...altDe(p)); const f = D && D.s[p.s] && L.fxDe(D.s[p.s].cur); if (f) l.push(f.s); }
+      return [...new Set(l)].filter(s => /^[A-Za-z0-9^.=\-]{1,15}$/.test(s)).slice(0, 120);
+    }
+    const faltaAlgo = () => D && todasPos().some(p => !D.s[p.s] || altDe(p).some(a => !D.s[a]) || (L.fxDe(D.s[p.s].cur) && !D.s[L.fxDe(D.s[p.s].cur).s]));
+    async function refresca(forzar) {
+      if (cargando) return;
+      const otraVez = Date.now() - ultima > 5 * 60000;
+      if (!forzar && D && !otraVez && !(faltaAlgo() && Date.now() - ultima > 20000)) return;
+      cargando = true; ultima = Date.now(); pintaHora();
+      try { ponDatos(await apiT('apiBolsa', { syms: principales(), series: ['hoy', 'sem', 'dia'] })); errorDatos = ''; }
+      catch (e) { errorDatos = esDeRed(e) ? 'Sin conexión' : sinServidor(e) ? 'Sin servidor' : 'Sin datos nuevos'; }
+      cargando = false;
+      if (abierta()) { renderTodo(); renderDuelo(); }
+      pintaHora();
+      if (D) cargaNoticias();
+    }
+    async function pideComps(l) {
+      const nuevos = l.filter(s => !compsPedidos.has(s)).slice(0, 120); if (!nuevos.length) return;
+      nuevos.forEach(s => compsPedidos.add(s));
+      try {
+        const r = await apiT('apiBolsa', { syms: [], series: [], comps: nuevos });
+        Object.assign(D.c, r.c || {}); (r.faltan || []).forEach(s => compsSin.add(s)); compsError = '';
+        nombres(); guardaD();
+      } catch (e) { nuevos.forEach(s => compsPedidos.delete(s)); compsError = esDeRed(e) ? 'Sin conexión: no puedo traer sus empresas.' : 'No he podido traer sus empresas.'; }
+      if (st.sel && abierta()) renderBajo();
+    }
+    function pintaHora() {
+      const h = $('#bHora'); if (!h) return;
+      const cuando = D ? (Math.floor(D.hora / 1440) === Math.floor(ahoraMin() / 1440) ? 'Datos de las ' + hm(D.hora) : 'Datos del ' + fecha(D.hora)) : '';
+      h.textContent = cargando ? (D ? 'Actualizando…' : 'Cargando…') : errorDatos ? (D ? errorDatos + ' · ' + hm(D.hora) : errorDatos) : cuando;
+    }
+    function renderTodo() {
+      if (!D) {
+        subTend();
+        $('#bTend').innerHTML = `<div class="vacio">${cargando || !errorDatos ? 'Cargando la bolsa…' : errorDatos === 'Sin conexión' ? 'Sin conexión: la bolsa se verá cuando vuelva la red.' : errorDatos === 'Sin servidor' ? TXT_SERVIDOR : 'Ahora no llegan los datos de la bolsa. Lo vuelvo a intentar en unos minutos.'}</div>`;
+        $('#bBajo').innerHTML = ''; $('#bDuelo').innerHTML = ''; $('#bNoti').innerHTML = '';
+        return;
+      }
+      renderTend(); renderBajo(); renderNoti();
+    }
+    function monta() {
+      montado = true;
+      st.persona = perfil() || 'Sergio';
+      RAIZ().innerHTML = `<div class="pant" id="bPant" data-v="${st.persona}">
+      <div class="top">
+        <label class="persona"><span class="dot"></span><select id="bPersona" aria-label="De quién">${['Sergio', 'Inés', 'Los dos'].map(p => `<option${p === st.persona ? ' selected' : ''}>${p}</option>`).join('')}</select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
+        <div class="top-d"><span class="hora" id="bHora"></span><button type="button" class="ico mas" id="bMas" aria-label="Añadir posición"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ico" data-cerrar aria-label="Cerrar">${ICO.x}</button></div>
+      </div>
+      <section class="sec">
+        <div class="m-head t-head"><h3>Bolsa · Tendencia <button type="button" class="ayuda" data-ayuda="tend" aria-label="Cómo se lee">?</button></h3>
+          <div class="cajas" id="bCajas"></div><div class="menu" id="bMenu"></div></div>
+        <div class="sub t-sub" id="bSub"></div>
+        <div class="tarj tend" id="bTend"></div>
+      </section>
+      <div id="bBajo"></div>
+      <section class="sec pleg" id="bDuelo"></section>
+      <section class="sec pleg" id="bNoti"></section>
+    </div><div class="velo" id="bVelo"></div><div class="hoja" id="bHoja" role="dialog" aria-modal="true"></div>`;
+      const R = RAIZ();
+      $('#bCajas').onclick = alCajas; $('#bMas').onclick = () => hojaPosicion(null); $('#bVelo').onclick = cierraHoja;
+      R.addEventListener('click', alToque);
+      R.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pleg-h')) { e.preventDefault(); e.target.click(); } });
+      $('#bPersona').onchange = e => { st.persona = e.target.value; $('#bPant').dataset.v = st.persona; st.sel = null; st.idx = null; st.foco = null; st.zoom = 1; st.cen = null; renderTodo(); if (D) cargaNoticias(); };
+      // Mientras está abierta, se pone al día cada 5 minutos
+      setInterval(() => { if (abierta() && !document.hidden) refresca(); }, 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && abierta()) refresca(); });
+    }
+    function pintar() {
+      if (!montado) monta();
+      leeGuardado(); cargaPos(); if (D) nombres();
+      renderTodo(); if (D) renderDuelo(); pintaHora();
+      refresca();
+    }
+    return { pintar };
+  })();
+  // ===== FIN BOLSA =====
   // ───────── Arranque ─────────
   aplicarTema(false);
   montarInicio(); montarLimite(); montarForm(); montarCuadro(); montarAjustes();
