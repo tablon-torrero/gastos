@@ -837,11 +837,53 @@
   #pBolsa .btn.pri:disabled { opacity: .4; cursor: default; }
   #pBolsa .btn.sec { background: var(--soft); color: var(--peligro); flex: 0 0 auto; padding: 0 18px; }
   #pBolsa .btn.neutro { background: var(--soft); color: var(--ink); }
+  /* ═════════ Maqueta de aportaciones (desechable) ═════════ */
+  #pBolsa .plan-chip { flex: 0 0 auto; display: inline-flex !important; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; line-height: 17px; font-weight: 600; color: var(--acc); background: color-mix(in srgb, var(--acc) 13%, transparent); }
+  #pBolsa .plan-chip svg { width: 12px; height: 12px; flex: 0 0 auto; }
+  #pBolsa .ap-sec { margin: 4px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--soft); }
+  #pBolsa .ap-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: transparent; padding: 0; text-align: left; color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+  #pBolsa .ap-h small { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+  #pBolsa .ap-h small.on { color: var(--acc); font-weight: 600; }
+  #pBolsa .sw { flex: 0 0 auto; position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--line); transition: background .25s; }
+  #pBolsa .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
+  #pBolsa .ap-sec.on .sw { background: var(--acc); }
+  #pBolsa .ap-sec.on .sw::after { transform: translateX(18px); }
+  #pBolsa .ap-cuerpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  #pBolsa .ap-cuerpo > div { overflow: hidden; }
+  #pBolsa .ap-sec.on .ap-cuerpo { grid-template-rows: 1fr; }
+  #pBolsa .ap-in { padding-top: 12px; }
+  #pBolsa .ap-sec .campo input { background: var(--surface); }
+  #pBolsa .ap-sec .seg { background: var(--surface); margin-bottom: 8px; }
+  #pBolsa .ap-sec .seg button { padding: 8px 4px; font-size: 13.5px; white-space: nowrap; }
+  #pBolsa .ap-sec .seg button.on { background: var(--acc); color: #fff; box-shadow: none; }
+  /* Como en la app: la hoja con el color de quien apunta */
+  #pBolsa .hoja { --acc: var(--sergio); }
+  #pBolsa .hoja[data-v="Inés"] { --acc: var(--ines); }
+  #pBolsa .ap-sec .ayudita { display: block; margin: 0 2px; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+  #pBolsa .ap-lista { display: grid; gap: 2px; margin-bottom: 8px; }
+  #pBolsa .ap-f { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 0 10px; width: 100%; border: 0; background: transparent; padding: 8px 6px; border-radius: 11px; text-align: left; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; transition: background .2s; }
+  #pBolsa .ap-f:hover, #pBolsa .ap-f.abierta { background: var(--surface); }
+  #pBolsa .ap-f .d { color: var(--muted); font-size: 13px; }
+  #pBolsa .ap-f .i { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  #pBolsa .ap-f .i svg { width: 13px; height: 13px; color: var(--acc); }
+  #pBolsa .ap-f .x { text-align: right; font-size: 12.5px; color: var(--muted); }
+  #pBolsa .ap-f .q { grid-column: 1 / -1; display: none; margin-top: 8px; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  #pBolsa .ap-f.abierta .q { display: flex; }
+  #pBolsa .ap-f .q b { flex: 0 0 auto; padding: 6px 12px; border-radius: 10px; background: var(--soft); color: var(--peligro); font-weight: 700; }
+  #pBolsa .ap-mas { margin: 0 2px 8px; font-size: 12.5px; color: var(--muted); }
+  #pBolsa .ap-una { width: 100%; height: 42px; border: 1.5px dashed color-mix(in srgb, var(--acc) 45%, transparent); border-radius: 13px; background: transparent; color: var(--acc); font-weight: 700; font-size: 14.5px; cursor: pointer; }
+  #pBolsa .ap-una-f { display: none; }
+  #pBolsa .ap-una-f.on { display: block; }
+  #pBolsa .ap-una-f .btn { height: 42px; }
+  #pBolsa .ap-aviso { margin: 0 2px 8px; font-size: 12.5px; line-height: 17px; color: var(--peligro); min-height: 0; }
+  #pBolsa .maq-nota { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 50; padding: 7px 14px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: 12.5px; font-weight: 600; opacity: .88; pointer-events: none; white-space: nowrap; }
 
   /* En la app, el panel es lo que se desplaza y las hojas van sobre toda la pantalla */
   #pBolsa .velo { position: fixed; z-index: 40; }
   #pBolsa .hoja { position: fixed; z-index: 41; max-width: 560px; margin: 0 auto; max-height: 88vh; padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   #pBolsa .pant { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  /* En el ordenador, del ancho de un móvil grande, como el Cuadro (si no, la gráfica crece con el ancho de la ventana) */
+  #pBolsa .pant { max-width: 640px; margin: 0 auto; }
   #pBolsa .hoja { --acc: var(--sergio); }
   #pBolsa .hoja[data-v="Inés"] { --acc: var(--ines); }
   #pBolsa .top-d .hora { max-width: 150px; text-align: right; }
@@ -1041,21 +1083,26 @@
     if (cur === 'GBp' || cur === 'GBX') return { s: 'EURGBP=X', div: 100 };
     return /^[A-Z]{3}$/.test(cur) && cur !== 'EUR' ? { s: 'EUR' + cur + '=X', div: 1 } : null;
   }
-  // Nombre corto para la pantalla: un ETF, «ETF» y lo que copia; lo demás, recortado
+  // Nombre corto para la pantalla: un ETF, «ETF» y lo que copia; un fondo de inversión, «Fondo» y lo que copia; lo demás, recortado
   function nombreCorto(n, tipo) {
     let s = String(n || '').trim();
-    if (/ETF|MUTUALFUND/i.test(tipo || '') || /\bETF\b|UCITS/.test(s)) {
-      s = s.replace(/\b(iShares|Vanguard|Xtrackers|Amundi|SPDR|Invesco|Lyxor|VanEck|WisdomTree|HSBC|UBS|Franklin|JPMorgan|Core|VII|plc|UCITS|ETF|Index|Fund|Accumulating|Distributing|Acc|Dist|USD|EUR|GBP)\b|\(([A-Za-z]{2,4}|Acc|Dist)\)|\(\s*\)/gi, ' ')
+    const etf = /ETF/i.test(tipo || '') || /\bETF\b/.test(s);
+    if (etf || /MUTUALFUND/i.test(tipo || '') || /UCITS/.test(s)) {
+      s = s.replace(/\b(iShares|Vanguard|Xtrackers|Amundi|SPDR|Invesco|Lyxor|VanEck|WisdomTree|HSBC|UBS|Franklin|JPMorgan|Core|VII|plc|UCITS|ETF|Stock Index|Stk Idx|Idx|Index|Fund|Accumulating|Distributing|Acc|Dist|USD|EUR|GBP)\b|\(([A-Za-z]{2,4}|Acc|Dist)\)|\(\s*\)|[€$£]/gi, ' ')
         .replace(/[|·-]\s*$/, '').replace(/\s+/g, ' ').trim();
-      s = 'ETF ' + s;
+      s = (etf ? 'ETF ' : 'Fondo ') + s;
     }
     return s.length > 26 ? s.slice(0, 25).trim() + '…' : s;
   }
   // Participaciones que se tienen con ese importe y ese precio medio
   const participaciones = (imp, pm) => imp > 0 && pm > 0 ? Math.round(imp / pm * 1e4) / 1e4 : 0;
+  // Cada cuánto aporta un plan de inversión: [botón, texto, veces al mes]
+  const CADAS = { sem: ['Semana', 'a la semana', 52 / 12], '2sem': ['2 semanas', 'cada 2 semanas', 26 / 12], mes: ['Mes', 'al mes', 1], tri: ['3 meses', 'cada 3 meses', 1 / 3] };
+  // Lo que mete al mes un plan { on, imp, cada } (0 si está parado)
+  const planAlMes = p => p && p.on && p.imp > 0 && CADAS[p.cada] ? Math.round(p.imp * CADAS[p.cada][2] * 100) / 100 : 0;
 
   const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, limitePropio, primerMes, aniosLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
-    pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones };
+    pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones, CADAS, planAlMes };
   // ===== FIN LÓGICA =====
 
 
@@ -2800,7 +2847,7 @@
       ano: { t: 'Año', en: 'en el último año', En: 'En el último año', tramo: 30 * 1440, tramoT: 'el último mes', n: 26, umbral: 8 },
     };
     const QUE = { sectores: 'Sectores', temas: 'Temas y refugios', indices: 'Índices', paises: 'Países', pos: 'Mis posiciones', alt: 'Mis posiciones y alternativas' };
-    const st = { que: 'sectores', per: 'hoy', cmp: null, anillos: true, sel: null, idx: null, play: null, todos: false, persona: 'Sergio',
+    const st = { que: 'pos', per: 'hoy', cmp: null, anillos: true, sel: null, idx: null, play: null, todos: false, persona: 'Sergio',
       dA: null, dB: null, dPer: 'hoy', motivo: '', notiF: 'todas', pos: { Sergio: [], 'Inés': [] },
       zoom: 1, cen: null, arr: 0, foco: null, pleg: { ana: false, duelo: false, noti: false } };
 
@@ -2836,10 +2883,16 @@
     const nombrePos = (s, n, tipo) => K.nombresC[s] || K.nombresAlt[s] || L.nombreCorto(limpia(n || s), tipo);
     function cargaPos() {
       st.pos = { Sergio: [], 'Inés': [] };
-      for (const p of (servidor && servidor.posiciones) || []) if (st.pos[p.persona]) st.pos[p.persona].push({ id: p.id, s: p.simbolo, isin: p.isin, n: nombrePos(p.simbolo, p.nombre, p.tipo), nl: p.nombre, tipo: p.tipo, sector: p.sector, imp: p.importe, pm: p.precio });
+      // Plan y aportaciones con los nombres de la maqueta: plan { on, imp, cada, prox }; aportaciones [{ id, f, imp, px, n, tipo: 'plan' | 'una', pendiente }]
+      const aps = {};
+      for (const a of (servidor && servidor.aportaciones) || []) (aps[a.posicion] = aps[a.posicion] || []).push({ id: a.id, f: a.dia, imp: a.importe, px: a.precio, n: a.n, tipo: a.tipo === 'suelta' ? 'una' : 'plan', pendiente: a.estado !== 'hecha' });
+      for (const p of (servidor && servidor.posiciones) || []) if (st.pos[p.persona]) st.pos[p.persona].push({ id: p.id, s: p.simbolo, isin: p.isin, n: nombrePos(p.simbolo, p.nombre, p.tipo), nl: p.nombre, tipo: p.tipo, sector: p.sector, imp: p.importe, pm: p.precio,
+        plan: p.plan ? { on: p.plan.activo, imp: p.plan.importe, cada: p.plan.cada, prox: p.plan.proxima } : null, aps: (aps[p.id] || []).sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0)) });
     }
     const todasPos = () => [...st.pos.Sergio.map(p => ({ ...p, de: 'Sergio' })), ...st.pos['Inés'].map(p => ({ ...p, de: 'Inés' }))];
-    const misPos = () => todasPos().filter(p => (st.persona === 'Los dos' || p.de === st.persona) && D && D.s[p.s]);
+    const mias = () => todasPos().filter(p => st.persona === 'Los dos' || p.de === st.persona);
+    // En la gráfica y en los totales, solo lo que ya tiene algo invertido y datos de mercado
+    const misPos = () => mias().filter(p => p.imp > 0 && D && D.s[p.s]);
     // Alternativas: las del catálogo; si no está, en un fondo los ETF amplios y en una acción el ETF de su sector y sus mayores empresas
     const SECTOR_ETF = { Technology: 'XLK', 'Financial Services': 'XLF', 'Consumer Cyclical': 'XLY', 'Communication Services': 'XLC', Healthcare: 'XLV', Industrials: 'XLI',
       'Consumer Defensive': 'XLP', Energy: 'XLE', Utilities: 'XLU', 'Real Estate': 'XLRE', 'Basic Materials': 'XLB' };
@@ -2850,7 +2903,23 @@
       const etf = SECTOR_ETF[p.sector], sec = etf && K.sectores.find(x => x[0] === etf);
       return etf ? [etf, ...(sec ? sec[2] : []).filter(a => a !== p.s).slice(0, 4)] : [];
     }
-    const valor = p => p.imp / p.pm * precioEur(p.s);
+    const valor = p => p.imp > 0 ? p.imp / p.pm * precioEur(p.s) : 0;
+    // ───────── Aportaciones y planes de inversión ─────────
+    // Plan de inversión: { on, imp, cada, prox }. Aportaciones: [{ id, f, imp, px, n, tipo: 'plan' | 'una' }].
+    // Vienen del servidor (servidor.posiciones y servidor.aportaciones), que las apunta al abrir la app, con apiPosicion y con apiAportacion.
+    const CADA = L.CADAS;
+    const ICO_REP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+    const isoD = d => d.toISOString().slice(0, 10);
+    // Hoy y hace un año (aaaa-mm-dd) en la hora del móvil
+    const hoyIso = () => { const d = new Date(); return isoD(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
+    const haceUnAno = () => isoD(new Date(Date.parse(hoyIso()) - 365 * 864e5));
+    const fechaIso = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+    // El próximo día 2 (Trade Republic ejecuta los planes los días 2, 9, 16 o 23): la fecha que se propone en un plan nuevo
+    const proximo2 = () => { const d = new Date(); return isoD(new Date(Date.UTC(d.getFullYear(), d.getMonth() + (d.getDate() >= 2 ? 1 : 0), 2))); };
+    const alMes = ps => ps.reduce((a, p) => a + L.planAlMes(p.plan), 0);
+    const aportasChip = ps => { const m = alMes(ps); return m ? `<span class="cmp">Aportas <b>${eur(m)}</b> al mes</span>` : ''; };
+    const planChip = p => p.plan && p.plan.on ? `<span class="plan-chip">${ICO_REP}${eur(p.plan.imp)} ${CADA[p.plan.cada][1]}</span>` : '';
+
 
     // ───────── Lo que sale en la gráfica según el filtro ─────────
     function items0() {
@@ -2922,7 +2991,7 @@
     }
     function renderTend() {
       paraPlay(); subTend();
-      const el = $('#bTend'), W = el.clientWidth - 64, H = Math.round(W * 1.1), l = puntos(), Q = Qs();
+      const el = $('#bTend'), W = el.clientWidth - 64, H = Math.round(Math.min(W * 1.1, Math.max(300, innerHeight * .55))), l = puntos(), Q = Qs();
       if (!l.length) { el.innerHTML = `<div class="vacio">${st.persona === 'Los dos' ? 'Aún no hay posiciones.' : st.persona + ' aún no tiene posiciones.'}<br>Añádelas con el <b>+</b> de arriba.</div>`; return; }
       // Escala: que quepa dónde está cada uno ahora y la mayor parte del camino
       const xs = [], ys = [], xf = [], yf = [];
@@ -3083,8 +3152,11 @@
       if (k === 'anillos') { cierraMenus(); st.anillos = !st.anillos; st.sel = null; renderTodo(); return; }
       if (m.classList.contains('on') && m._k !== k) m.classList.remove('on');
       m._k = k;
-      abre(m, menuHTML([{ t: MENUS[k].t, k, ops: MENUS[k].ops() }]), (k, v) => cambiaFiltro(() => { if (k === 'cmp') st.cmp = v || null; else st[k] = v; }));
+      abre(m, menuHTML([{ t: MENUS[k].t, k, ops: MENUS[k].ops() }]), (k, v) => cambiaFiltro(() => { if (k === 'que') queElegido = true; if (k === 'cmp') st.cmp = v || null; else st[k] = v; }));
     }
+    // Al entrar se ven tus posiciones; quien aún no tiene ninguna ve los sectores. Si eliges otra cosa, se queda hasta que se cierre la app
+    let queElegido = false;
+    function queInicial() { if (!queElegido) st.que = todasPos().some(p => st.persona === 'Los dos' || p.de === st.persona) ? 'pos' : 'sectores'; }
 
     // ───────── Debajo de la gráfica ─────────
     const lista = (l, b, cuantos = 3) => {
@@ -3112,18 +3184,23 @@
       h += `<section class="sec pleg${st.pleg.ana ? ' on' : ''}">${plegH('ana', 'Análisis', an.f[0].replace(/<[^>]+>/g, ''), 'analisis')}<div class="pleg-c"><div><div class="pleg-in">${analisisHTML(an, true)}</div></div></div></section>`;
       el.innerHTML = h;
     }
+    const sinDatos = () => mias().filter(p => !(p.imp > 0 && D && D.s[p.s]));
+    const motivoSin = p => p.imp > 0 ? 'Sin datos de la bolsa: no cuenta en el total. Tócala para revisarla.' : p.aps && p.aps.some(a => a.pendiente) ? 'Aportación pendiente: se suma cuando haya precio de ese día.' : p.plan && p.plan.on ? 'Empieza el ' + fechaIso(p.plan.prox) + '.' : 'Aún no tienes nada en ella.';
+    const sinDatosHTML = () => sinDatos().map(p => `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span>${planChip(p)}</span><span class="v">${eur(p.imp)}</span>
+      <span class="s1">${motivoSin(p)}</span><span class="s2"></span></button>`).join('');
     function carteraHTML() {
-      const ps = misPos();
+      const ps = misPos(), sin = sinDatosHTML();
+      if (!ps.length && sin) return `<div class="tarj" style="padding:6px">${sin}</div>`;
       if (!ps.length) return `<div class="tarj vacio">Aún no hay posiciones. Añádelas con el <b>+</b>.</div>`;
       const val = ps.reduce((a, p) => a + valor(p), 0), inv = ps.reduce((a, p) => a + p.imp, 0);
       const antes = ps.reduce((a, p) => a + valor(p) / (1 + cambioEur(p.s, st.per) / 100), 0), dv = val - antes, g = val - inv;
       const ent = Math.floor(val), dec = Math.round((val - ent) * 100);
       return `<div class="hero"><div class="lbl">${st.persona === 'Los dos' ? 'Vuestra cartera' : 'Cartera de ' + st.persona}</div>
         <div class="num">${nfE.format(ent)}<span class="dec">,${String(dec).padStart(2, '0')} €</span></div>
-        <div class="chips"><span class="cmp">${PER[st.per].t}: <b>${dv >= 0 ? '+' : '−'}${eur(Math.abs(dv))}</b> (${pct(dv / antes * 100)})</span><span class="cmp">Desde que compraste: <b>${g >= 0 ? '+' : '−'}${eur(Math.abs(g))}</b> (${pct(g / inv * 100)})</span></div></div>
+        <div class="chips"><span class="cmp">${PER[st.per].t}: <b>${dv >= 0 ? '+' : '−'}${eur(Math.abs(dv))}</b> (${pct(dv / antes * 100)})</span><span class="cmp">Desde que compraste: <b>${g >= 0 ? '+' : '−'}${eur(Math.abs(g))}</b> (${pct(g / inv * 100)})</span>${aportasChip(mias())}</div></div>
         <div class="tarj" style="margin-top:12px;padding:6px">${ps.map(p => { const v = valor(p), gp = v - p.imp, c = cambioEur(p.s, st.per);
-          return `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span></span><span class="v">${eur(v)}</span>
-            <span class="s1">${gp >= 0 ? 'Ganas' : 'Pierdes'} ${eur(Math.abs(gp))} (${pct(gp / p.imp * 100)})</span><span class="s2 ${cls(c)}">${pct(c)}</span></button>`; }).join('')}</div>`;
+          return `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span>${planChip(p)}</span><span class="v">${eur(v)}</span>
+            ${p.imp > 0 ? `<span class="s1">${gp >= 0 ? 'Ganas' : 'Pierdes'} ${eur(Math.abs(gp))} (${pct(gp / p.imp * 100)})</span>` : `<span class="s1">Empieza el ${fechaIso(p.plan.prox)}</span>`}<span class="s2 ${cls(c)}">${pct(c)}</span></button>`; }).join('')}${sin}</div>`;
     }
     // Cada posición, plegada; al tocarla se despliegan sus alternativas y la gráfica se queda solo con ellas
     function altHTML() {
@@ -3333,7 +3410,7 @@
     const ahoraMin = () => Math.round(Date.now() / 60000);
     const hace = m => { const d = ahoraMin() - m; return d < 60 ? `hace ${Math.max(1, d)} min` : d < 1440 ? `hace ${Math.round(d / 60)} h` : `hace ${Math.round(d / 1440)} días`; };
     let NEWS = {}, newsHora = 0, newsCargando = false, newsError = '';
-    const consultaNoti = p => (/^ETF /.test(p.n) ? p.n.slice(4) : p.n).slice(0, 60);
+    const consultaNoti = p => p.n.replace(/^(ETF|Fondo) /, '').slice(0, 60);
     async function cargaNoticias(forzar) {
       const ps = misPos(); if (!ps.length || newsCargando) return;
       if (!forzar && ps.every(p => NEWS[p.s]) && Date.now() - newsHora < 30 * 60000) return;
@@ -3390,27 +3467,67 @@
     const num = s => { const v = parseFloat(String(s).replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
     function hojaPosicion(ed) {
       const quien = ed ? ed.de : st.persona === 'Los dos' ? (perfil() || 'Sergio') : st.persona;
+      const pl0 = (ed && ed.plan) || { on: false, imp: '', cada: 'mes', prox: proximo2() };
       abreHoja(`<h4>${ed ? 'Cambiar posición' : 'Nueva posición'}</h4>
         <div class="seg" id="bQuien">${['Sergio', 'Inés'].map(p => `<button type="button" data-v="${p}" class="${p === quien ? 'on' : ''}">${p}</button>`).join('')}</div>
         <label class="campo"><span>ISIN</span><input id="bIsin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="p. ej. US5951121038" value="${ed ? esc(ed.isin) : ''}"><span class="ayudita" id="bIsinA">Lo ves en Trade Republic, en la ficha de cada valor.</span></label>
-        <div class="dos"><label class="campo"><span>Importe invertido (€)</span><input id="bImp" inputmode="decimal" value="${ed ? nf.format(ed.imp) : ''}"></label>
-        <label class="campo"><span>Precio medio (€)</span><input id="bPm" inputmode="decimal" value="${ed ? nf.format(ed.pm) : ''}"></label></div>
+        <div class="dos"><label class="campo"><span>Importe invertido (€)</span><input id="bImp" inputmode="decimal" value="${ed && ed.imp > 0 ? nf.format(ed.imp) : ''}"></label>
+        <label class="campo"><span>Precio medio (€)</span><input id="bPm" inputmode="decimal" value="${ed && ed.pm > 0 ? nf.format(ed.pm) : ''}"></label></div>
         <div class="campo"><span class="ayudita" id="bCalc"></span></div>
+        <div class="ap-sec${pl0.on ? ' on' : ''}" id="fPlan">
+          <button type="button" class="ap-h" id="fPlanSw"><span>Plan de inversión<small id="fPlanRes"></small></span><span class="sw"></span></button>
+          <div class="ap-cuerpo"><div><div class="ap-in">
+            <div class="dos"><label class="campo"><span>Cada vez (€)</span><input id="fPlanImp" inputmode="decimal" value="${pl0.imp ? nf.format(pl0.imp) : ''}"></label>
+            <label class="campo"><span>Próxima vez</span><input id="fPlanProx" type="date" value="${pl0.prox}"></label></div>
+            <div class="seg" id="fPlanCada">${Object.entries(CADA).map(([k, [t]]) => `<button type="button" data-v="${k}" class="${k === pl0.cada ? 'on' : ''}">${t}</button>`).join('')}</div>
+            <span class="ayudita">Cópialo de tu plan en Trade Republic. Desde esa fecha, lo sumo yo solo.</span>
+          </div></div></div>
+        </div>
+        ${ed ? `<div class="ap-sec on" id="fAps">
+          <div class="ap-h"><span>Aportaciones<small>Lo que ha sumado el plan y lo que aportas suelto</small></span></div>
+          <div class="ap-cuerpo"><div><div class="ap-in">
+            <div class="ap-lista" id="fApsL"></div>
+            <div class="ap-una-f" id="fUnaF">
+              <div class="dos"><label class="campo"><span>Importe (€)</span><input id="fUnaImp" inputmode="decimal"></label>
+              <label class="campo"><span>Día</span><input id="fUnaF2" type="date" value="${hoyIso()}" min="${haceUnAno()}" max="${hoyIso()}"></label></div>
+              <div class="ap-aviso" id="fUnaA"></div>
+              <div class="btns" style="margin:0 0 4px"><button type="button" class="btn neutro" id="fUnaNo">Cancelar</button><button type="button" class="btn pri" id="fUnaOk" disabled>Sumar</button></div>
+            </div>
+            <button type="button" class="ap-una" id="fUna">+ Aportar una vez</button>
+          </div></div></div>
+        </div>` : ''}
         <div class="btns">${ed ? '<button type="button" class="btn sec" id="bBorrar">Borrar</button>' : ''}<button type="button" class="btn pri" id="bOk" disabled>Guardar</button></div>`);
       const yo = hojaN, viva = () => hojaN === yo && hojaOn;
-      let de = quien, hit = ed ? { s: ed.s, n: ed.n, nl: ed.nl, tipo: ed.tipo, sector: ed.sector } : null, ultimo = ed ? ed.isin : '', buscando = '', fallo = '', guardando = false, seguro = false;
+      // Lo que se manda de importe y precio; «base» es lo que había al abrir: si no se toca, el servidor deja lo suyo (puede haber sumado entretanto)
+      const valores = (i, p) => { const imp = num(i), pm = num(p); return { importe: imp > 0 ? imp : '', precio: imp > 0 ? pm : '' }; };
+      const base = valores($('#bImp').value, $('#bPm').value);
+      // Si la posición no tiene datos de la bolsa, su ISIN se vuelve a buscar (puede que ahora salga otro símbolo que sí los tenga)
+      const vale = ed && D && D.s[ed.s];
+      let de = quien, cada = pl0.cada, verTodas = false, hit = vale ? { s: ed.s, n: ed.n, nl: ed.nl, tipo: ed.tipo, sector: ed.sector } : null,
+        ultimo = vale ? ed.isin : '', buscando = '', fallo = '', guardando = false, seguro = false;
       $('#bHoja').dataset.v = de;
       $$('#bQuien button').forEach(b => b.onclick = () => { de = b.dataset.v; $('#bHoja').dataset.v = de; $$('#bQuien button').forEach(x => x.classList.toggle('on', x === b)); });
+      $$('#fPlanCada button').forEach(b => b.onclick = () => { cada = b.dataset.v; $$('#fPlanCada button').forEach(x => x.classList.toggle('on', x === b)); comprueba(); });
+      $('#fPlanSw').onclick = () => { $('#fPlan').classList.toggle('on'); comprueba(); };
+      const fechaBien = f => /^\d{4}-\d\d-\d\d$/.test(f) && f >= haceUnAno();
+      const leePlan = () => ({ on: $('#fPlan').classList.contains('on'), imp: num($('#fPlanImp').value), cada, prox: $('#fPlanProx').value });
       const comprueba = () => {
         const isin = $('#bIsin').value.trim().toUpperCase(), imp = num($('#bImp').value), pm = num($('#bPm').value), a = $('#bIsinA');
         if (isin !== ultimo) { ultimo = isin; hit = null; fallo = ''; if (/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) busca(isin); }
         a.className = 'ayudita' + (hit ? ' ok' : '');
         a.textContent = hit ? '✓ ' + hit.n : buscando && buscando === isin ? 'Buscando…' : isin.length === 12 ? (fallo || 'No lo encuentro. Revisa el ISIN.') : 'Lo ves en Trade Republic, en la ficha de cada valor.';
+        const pl = leePlan(), planOk = pl.on && pl.imp > 0 && fechaBien(pl.prox), vacio = !(imp > 0);
+        const r = $('#fPlanRes');
+        r.className = planOk ? 'on' : '';
+        r.textContent = pl.on ? (planOk ? `${eur(pl.imp)} ${CADA[pl.cada][1]} · la próxima, el ${fechaIso(pl.prox)}${pl.prox <= hoyIso() ? ' (ya pasada: la sumo al guardar)' : ''}`
+          : pl.imp > 0 && pl.prox ? 'La próxima vez, como mucho de hace un año' : 'Pon cuánto y la próxima vez')
+          : ed && ed.plan && ed.plan.on ? 'Lo paras: lo ya sumado se queda' : 'Si tienes uno en Trade Republic, apúntalo y lo sumo yo solo';
         const px = hit && D && D.s[hit.s] ? precioEur(hit.s) : null, n = L.participaciones(imp, pm);
-        $('#bCalc').textContent = hit && imp > 0 && pm > 0 ? `Son ${nf.format(n)} participaciones.${px ? ` Hoy valdrían ${eur(n * px)}.` : ''}` : '';
-        $('#bOk').disabled = guardando || !(hit && imp > 0 && pm > 0);
+        $('#bCalc').textContent = hit && imp > 0 && pm > 0 ? `Son ${nf.format(n)} participaciones.${px ? ` Hoy valdrían ${eur(n * px)}.` : ''}`
+          : hit && vacio && planOk ? `Aún no tienes nada: empieza a sumar el ${fechaIso(pl.prox)}.` : '';
+        $('#bOk').disabled = guardando || !(hit && ((imp > 0 && pm > 0) || (vacio && planOk)) && (!pl.on || planOk));
         $('#bOk').textContent = guardando ? 'Guardando…' : 'Guardar';
-        return { isin, imp, pm };
+        return { isin, imp, pm, pl };
       };
       async function busca(isin) {
         buscando = isin;
@@ -3421,19 +3538,66 @@
         } catch (e) { if (!viva() || ultimo !== isin) return; fallo = esDeRed(e) ? 'Sin conexión: no puedo buscarlo.' : sinServidor(e) ? 'Falta actualizar el servidor: aún no puedo buscarlo.' : 'No he podido buscarlo. Inténtalo otra vez.'; }
         buscando = ''; comprueba();
       }
+      const noGuardado = e => aviso(esDeRed(e) ? 'Sin conexión: no se ha guardado' : sinServidor(e) ? 'Falta actualizar el servidor: no se ha guardado' : 'No se ha guardado: ' + e.message);
       const guarda = async op => {
         guardando = true; comprueba();
         try { cargarServidor(await apiT('apiPosicion', op)); cierraHoja(); st.sel = null; st.idx = null; repintar(); }
-        catch (e) { guardando = false; aviso(esDeRed(e) ? 'Sin conexión: no se ha guardado' : sinServidor(e) ? 'Falta actualizar el servidor: no se ha guardado' : 'No se ha guardado: ' + e.message); if (viva()) comprueba(); }
+        catch (e) { guardando = false; noGuardado(e); if (viva()) comprueba(); }
       };
-      ['#bIsin', '#bImp', '#bPm'].forEach(q => $(q).oninput = comprueba); comprueba();
+      // Sumar o quitar una aportación va al servidor en el acto; luego la hoja se vuelve a abrir con la posición al día
+      async function cambiaAp(op, boton) {
+        if (guardando) return;
+        const texto = boton.textContent;
+        guardando = true; boton.textContent = '…'; comprueba();
+        try {
+          cargarServidor(await apiT('apiAportacion', op)); st.sel = null; st.idx = null; repintar();
+          const p = todasPos().find(x => x.id === ed.id);
+          if (viva()) { if (p) hojaPosicion(p); else cierraHoja(); }
+        } catch (e) { guardando = false; noGuardado(e); if (viva()) { boton.textContent = texto; comprueba(); if (ed) una(); } }
+      }
+      function pintaAps() {
+        const l = $('#fApsL'); if (!l) return;
+        const todas = [...ed.aps].reverse(), ver = verTodas ? todas : todas.slice(0, 4);
+        l.innerHTML = !todas.length ? '<div class="ap-mas">Aún no hay ninguna.</div>' : ver.map(a => `<button type="button" class="ap-f" data-ap="${esc(a.id)}"><span class="d">${fechaIso(a.f)}</span>
+          <span class="i">${eur(a.imp)}${a.tipo === 'plan' ? ICO_REP : ''}</span><span class="x">${a.pendiente ? 'pendiente' : `a ${nf.format(a.px)} €`}</span>
+          <span class="q"><span>${a.pendiente ? 'Se suma cuando haya precio de ese día' : `${nf.format(a.n)} participaciones · ${a.tipo === 'plan' ? 'del plan' : 'suelta'}`}</span><b data-quita="${esc(a.id)}">Quitar</b></span></button>`).join('')
+          + (todas.length > 4 ? `<button type="button" class="ap-una" style="border:0;height:34px" id="fTodas">${verTodas ? 'Ver menos' : 'Ver las ' + todas.length}</button>` : '');
+        $$('#fApsL .ap-f').forEach(b => b.onclick = e => {
+          if (e.target.dataset.quita) { cambiaAp({ id: e.target.dataset.quita, borrar: true }, e.target); return; }
+          const ya = b.classList.contains('abierta'); $$('#fApsL .ap-f').forEach(x => x.classList.remove('abierta')); if (!ya) b.classList.add('abierta');
+        });
+        const t = $('#fTodas'); if (t) t.onclick = () => { verTodas = !verTodas; pintaAps(); };
+      }
+      const una = () => {
+        const imp = num($('#fUnaImp').value), f = $('#fUnaF2').value;
+        const mal = !f ? '' : f > hoyIso() ? 'Ese día aún no ha llegado.' : !fechaBien(f) ? 'Como mucho, de hace un año.' : '';
+        $('#fUnaA').textContent = mal;
+        $('#fUnaOk').disabled = guardando || !(imp > 0 && f) || !!mal;
+        return { imp, f };
+      };
+      if (ed) {
+        pintaAps();
+        $('#fUna').onclick = () => { $('#fUnaF').classList.add('on'); $('#fUna').style.display = 'none'; $('#fUnaImp').focus(); una(); };
+        $('#fUnaNo').onclick = () => { $('#fUnaF').classList.remove('on'); $('#fUna').style.display = ''; };
+        ['#fUnaImp', '#fUnaF2'].forEach(q => { $(q).oninput = una; $(q).onchange = una; });
+        $('#fUnaOk').onclick = () => { const { imp, f } = una(); if (!$('#fUnaOk').disabled) cambiaAp({ posicion: ed.id, importe: imp, dia: f }, $('#fUnaOk')); };
+      }
+      ['#bIsin', '#bImp', '#bPm', '#fPlanImp', '#fPlanProx'].forEach(q => { $(q).oninput = comprueba; $(q).onchange = comprueba; }); comprueba();
       $('#bOk').onclick = () => {
-        const { isin, imp, pm } = comprueba(); if (!hit || guardando) return;
-        guarda({ id: ed ? ed.id : '', persona: de, isin, simbolo: hit.s, nombre: hit.nl || hit.n, tipo: hit.tipo || '', sector: hit.sector || '', importe: imp, precio: pm });
+        const { isin, imp, pm, pl } = comprueba(); if (!hit || guardando || $('#bOk').disabled) return;
+        // Plan: sin cambios, no se manda (se queda el del servidor, con la próxima vez ya avanzada); encendido, el de la hoja;
+        // apagado tras haberlo tenido, el de antes parado
+        const era = ed && ed.plan && ed.plan.on ? ed.plan : null;
+        const igual = pl.on ? !!era && pl.imp === era.imp && pl.cada === era.cada && pl.prox === era.prox : !era;
+        const plan = igual ? undefined : pl.on ? { importe: pl.imp, cada: pl.cada, proxima: pl.prox, activo: true }
+          : { importe: era.imp, cada: era.cada, proxima: era.prox, activo: false };
+        guarda({ id: ed ? ed.id : '', persona: de, isin, simbolo: hit.s, nombre: hit.nl || hit.n, tipo: hit.tipo || '', sector: hit.sector || '',
+          ...valores($('#bImp').value, $('#bPm').value), base: ed ? base : undefined, plan });
       };
-      // Borrar pide un segundo toque
+      // Borrar pide un segundo toque (se van también sus aportaciones)
       if (ed) $('#bBorrar').onclick = () => { if (guardando) return; if (!seguro) { seguro = true; $('#bBorrar').textContent = '¿Seguro?'; return; } guarda({ id: ed.id, borrar: true }); };
     }
+
 
     // ───────── Toques ─────────
     function alToque(e) {
@@ -3561,14 +3725,14 @@
       $('#bCajas').onclick = alCajas; $('#bMas').onclick = () => hojaPosicion(null); $('#bVelo').onclick = cierraHoja;
       R.addEventListener('click', alToque);
       R.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pleg-h')) { e.preventDefault(); e.target.click(); } });
-      $('#bPersona').onchange = e => { st.persona = e.target.value; $('#bPant').dataset.v = st.persona; st.sel = null; st.idx = null; st.foco = null; st.zoom = 1; st.cen = null; renderTodo(); if (D) cargaNoticias(); };
+      $('#bPersona').onchange = e => { st.persona = e.target.value; $('#bPant').dataset.v = st.persona; st.sel = null; st.idx = null; st.foco = null; st.zoom = 1; st.cen = null; queInicial(); renderTodo(); if (D) cargaNoticias(); };
       // Mientras está abierta, se pone al día cada 5 minutos
       setInterval(() => { if (abierta() && !document.hidden) refresca(); }, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden && abierta()) refresca(); });
     }
     function pintar() {
       if (!montado) monta();
-      leeGuardado(); cargaPos(); if (D) nombres();
+      leeGuardado(); cargaPos(); queInicial(); if (D) nombres();
       renderTodo(); if (D) renderDuelo(); pintaHora();
       refresca();
     }
