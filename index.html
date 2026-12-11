@@ -751,6 +751,25 @@
   #pBolsa .pos-row .v { text-align: right; font-weight: 600; }
   #pBolsa .pos-row .s1 { font-size: 12.5px; line-height: 16px; color: var(--muted); }
   #pBolsa .pos-row .s2 { font-size: 12.5px; line-height: 16px; text-align: right; font-weight: 600; }
+  /* La tarjeta de la cartera, lo primero; al tocarla se despliegan las posiciones */
+  #pBolsa .cart { margin-top: 6px; }
+  #pBolsa .cart .hero { cursor: pointer; transition: transform .2s var(--ease); -webkit-tap-highlight-color: transparent; outline-offset: 3px; }
+  #pBolsa .cart .hero:active { transform: scale(.985); }
+  #pBolsa .cart .hero .lbl { display: flex; align-items: center; gap: 6px; padding-right: 30px; }
+  #pBolsa .cart .hero .ayuda { width: 18px; height: 18px; line-height: 18px; font-size: 11px; background: rgba(255,255,255,.16); color: #fff; }
+  #pBolsa .cart .hero .chev { position: absolute; right: 13px; top: 13px; width: 22px; height: 22px; color: rgba(255,255,255,.82); transition: transform .35s var(--ease); }
+  #pBolsa .cart.on .hero .chev { transform: rotate(180deg); }
+  #pBolsa .cart.on .pleg-c { grid-template-rows: 1fr; }
+  #pBolsa .cart .pleg-c { margin: 0 -12px; }
+  #pBolsa .cart .pleg-c > div { padding: 0 12px; }
+  #pBolsa .cart .pleg-c .tarj { margin: 12px 0 14px; padding: 6px; }
+  /* Ingresos por dividendos */
+  #pBolsa .dv-t { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); margin: 4px 8px 2px; }
+  #pBolsa .dv-t b { color: var(--ink); font-weight: 600; float: right; }
+  #pBolsa .dv-row { cursor: default; }
+  #pBolsa .dv-row:hover { background: transparent; }
+  #pBolsa .dv-row .s1 b { font-weight: 600; color: var(--ink2); }
+  #pBolsa .dv-nota { margin: 8px 8px 2px; font-size: 12.5px; line-height: 17px; color: var(--muted); }
 
   /* Plegables (duelo) */
   #pBolsa .pleg-h { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: var(--surface); box-shadow: var(--sh-panel); border-radius: 18px; padding: 13px 14px 13px 16px; cursor: pointer; text-align: left; }
@@ -2849,7 +2868,7 @@
     const QUE = { sectores: 'Sectores', temas: 'Temas y refugios', indices: 'Índices', paises: 'Países', pos: 'Mis posiciones', alt: 'Mis posiciones y alternativas' };
     const st = { que: 'pos', per: 'hoy', cmp: null, anillos: true, sel: null, idx: null, play: null, todos: false, persona: 'Sergio',
       dA: null, dB: null, dPer: 'hoy', motivo: '', notiF: 'todas', pos: { Sergio: [], 'Inés': [] },
-      zoom: 1, cen: null, arr: 0, foco: null, pleg: { ana: false, duelo: false, noti: false } };
+      zoom: 1, cen: null, arr: 0, foco: null, pleg: { cart: false, ana: false, divi: false, duelo: false, noti: false } };
 
     // ───────── Precios y cambios ─────────
     const SERIE = { hoy: 'hoy', sem: 'sem', mes: 'dia', ano: 'dia' };
@@ -2916,8 +2935,6 @@
     const fechaIso = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
     // El próximo día 2 (Trade Republic ejecuta los planes los días 2, 9, 16 o 23): la fecha que se propone en un plan nuevo
     const proximo2 = () => { const d = new Date(); return isoD(new Date(Date.UTC(d.getFullYear(), d.getMonth() + (d.getDate() >= 2 ? 1 : 0), 2))); };
-    const alMes = ps => ps.reduce((a, p) => a + L.planAlMes(p.plan), 0);
-    const aportasChip = ps => { const m = alMes(ps); return m ? `<span class="cmp">Aportas <b>${eur(m)}</b> al mes</span>` : ''; };
     const planChip = p => p.plan && p.plan.on ? `<span class="plan-chip">${ICO_REP}${eur(p.plan.imp)} ${CADA[p.plan.cada][1]}</span>` : '';
 
 
@@ -3177,13 +3194,16 @@
       if (st.sel) { el.innerHTML = detalleHTML(); return; }
       let h = '';
       const P = PER[st.per], cmpT = st.cmp ? 'frente al ' + NOMBRE[st.cmp] : P.t;
-      if (st.que === 'pos') h += `<section class="sec">${cabecera('Tu cartera', 'cartera', P.t)}${carteraHTML()}</section>`;
+      // Con «Mis posiciones» no hay lista: la cartera ya está arriba
+      if (st.que === 'pos') h += '';
       else if (st.que === 'alt') h += `<section class="sec">${cabecera('Tus posiciones y sus alternativas', 'alt', st.foco ? 'Toca tu posición otra vez para verlas todas' : 'Toca una posición para ver sus alternativas')}<div class="tarj" style="padding:6px">${altHTML()}</div></section>`;
       else h += `<section class="sec">${cabecera('Lo mejor y lo peor', 'lista', cmpT)}<div class="tarj">${lista(items(), st.cmp)}</div></section>`;
       const an = analisis();
       h += `<section class="sec pleg${st.pleg.ana ? ' on' : ''}">${plegH('ana', 'Análisis', an.f[0].replace(/<[^>]+>/g, ''), 'analisis')}<div class="pleg-c"><div><div class="pleg-in">${analisisHTML(an, true)}</div></div></div></section>`;
       el.innerHTML = h;
     }
+    // ───────── Tu cartera: lo primero de la pantalla; al tocar la tarjeta se despliegan las posiciones ─────────
+    function renderCartera() { const el = $('#bCartera'); el.innerHTML = carteraHTML(); el.classList.toggle('on', !!st.pleg.cart); }
     const sinDatos = () => mias().filter(p => !(p.imp > 0 && D && D.s[p.s]));
     const motivoSin = p => p.imp > 0 ? 'Sin datos de la bolsa: no cuenta en el total. Tócala para revisarla.' : p.aps && p.aps.some(a => a.pendiente) ? 'Aportación pendiente: se suma cuando haya precio de ese día.' : p.plan && p.plan.on ? 'Empieza el ' + fechaIso(p.plan.prox) + '.' : 'Aún no tienes nada en ella.';
     const sinDatosHTML = () => sinDatos().map(p => `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span>${planChip(p)}</span><span class="v">${eur(p.imp)}</span>
@@ -3195,12 +3215,53 @@
       const val = ps.reduce((a, p) => a + valor(p), 0), inv = ps.reduce((a, p) => a + p.imp, 0);
       const antes = ps.reduce((a, p) => a + valor(p) / (1 + cambioEur(p.s, st.per) / 100), 0), dv = val - antes, g = val - inv;
       const ent = Math.floor(val), dec = Math.round((val - ent) * 100);
-      return `<div class="hero"><div class="lbl">${st.persona === 'Los dos' ? 'Vuestra cartera' : 'Cartera de ' + st.persona}</div>
-        <div class="num">${nfE.format(ent)}<span class="dec">,${String(dec).padStart(2, '0')} €</span></div>
-        <div class="chips"><span class="cmp">${PER[st.per].t}: <b>${dv >= 0 ? '+' : '−'}${eur(Math.abs(dv))}</b> (${pct(dv / antes * 100)})</span><span class="cmp">Desde que compraste: <b>${g >= 0 ? '+' : '−'}${eur(Math.abs(g))}</b> (${pct(g / inv * 100)})</span>${aportasChip(mias())}</div></div>
-        <div class="tarj" style="margin-top:12px;padding:6px">${ps.map(p => { const v = valor(p), gp = v - p.imp, c = cambioEur(p.s, st.per);
+      return `<div class="hero" role="button" tabindex="0" data-act="cart" aria-expanded="${!!st.pleg.cart}"><div class="lbl">${st.persona === 'Los dos' ? 'Vuestra cartera' : 'Cartera de ' + st.persona}<button type="button" class="ayuda" data-ayuda="cartera" aria-label="Qué es">?</button></div>
+        <div class="num">${nfE.format(ent)}<span class="dec">,${String(dec).padStart(2, '0')} €</span></div>
+        <div class="chips"><span class="cmp">${PER[st.per].t}: <b>${dv >= 0 ? '+' : '−'}${eur(Math.abs(dv))}</b> (${pct(dv / antes * 100)})</span><span class="cmp">Desde que compraste: <b>${g >= 0 ? '+' : '−'}${eur(Math.abs(g))}</b> (${pct(g / inv * 100)})</span></div>${ICO.chev}</div>
+        <div class="pleg-c"><div><div class="tarj">${ps.map(p => { const v = valor(p), gp = v - p.imp, c = cambioEur(p.s, st.per);
           return `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span>${planChip(p)}</span><span class="v">${eur(v)}</span>
-            ${p.imp > 0 ? `<span class="s1">${gp >= 0 ? 'Ganas' : 'Pierdes'} ${eur(Math.abs(gp))} (${pct(gp / p.imp * 100)})</span>` : `<span class="s1">Empieza el ${fechaIso(p.plan.prox)}</span>`}<span class="s2 ${cls(c)}">${pct(c)}</span></button>`; }).join('')}${sin}</div>`;
+            ${p.imp > 0 ? `<span class="s1">${gp >= 0 ? 'Ganas' : 'Pierdes'} ${eur(Math.abs(gp))} (${pct(gp / p.imp * 100)})</span>` : `<span class="s1">Empieza el ${fechaIso(p.plan.prox)}</span>`}<span class="s2 ${cls(c)}">${pct(c)}</span></button>`; }).join('')}${sin}</div></div></div>`;
+    }
+
+    // ───────── Ingresos por dividendos ─────────
+    // En la maqueta, inventados. En la app, los próximos vienen del servidor (Yahoo y Nasdaq) y lo cobrado, de los ingresos que apunta solo
+    function divDatos() {
+      const ps = mias(), mio = new Set(ps.map(p => p.id)), porId = {}, prox = [], no = [], cobrados = [], l = servidor && servidor.dividendos;
+      for (const p of todasPos()) porId[p.id] = p;
+      for (const x of l || []) {
+        const p = porId[x.posicion]; if (!p || !mio.has(p.id)) continue;
+        if (x.no) no.push(p); else prox.push({ p, pago: x.pago, eur: x.eur, anunciado: x.anunciado });
+      }
+      const ano = new Date().getFullYear();
+      if (servidor) for (const f of servidor.filas) {
+        const m = expande(servidor.cols, f), d = new Date(m.fecha), ext = String(m.ext || '');
+        if (!/^d:/.test(ext) || m.clase !== 'ingreso' || d.getFullYear() !== ano || (st.persona !== 'Los dos' && m.pagador !== st.persona)) continue;
+        const p = porId[ext.split(':')[1]];
+        cobrados.push({ f: isoD(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))), n: p ? nCorto(p) : m.comercio, de: m.pagador, eur: Number(m.importe) || 0 });
+      }
+      // Sin datos: el servidor aún no los da (sin actualizar) o no ha mirado ninguna de estas posiciones
+      const sinDatos = !l || (!prox.length && !no.length && ps.some(p => !l.some(x => x.posicion === p.id)));
+      return { prox, no, cobrados, sinDatos };
+    }
+    const eur2 = x => x > 0 && x < .005 ? 'menos de 1 cént.' : nf.format(x) + ' €';
+    function renderDivi() {
+      const el = $('#bDivi'), ps = mias();
+      if (!ps.length) { el.innerHTML = ''; return; }
+      el.classList.toggle('on', !!st.pleg.divi);
+      const { prox, no, cobrados, sinDatos } = divDatos();
+      prox.sort((a, c) => a.pago < c.pago ? -1 : a.pago > c.pago ? 1 : 0);
+      cobrados.sort((a, c) => a.f < c.f ? 1 : a.f > c.f ? -1 : 0);
+      const total = cobrados.reduce((a, x) => a + x.eur, 0), sig = prox[0];
+      const dot = de => `<span class="dot" style="background:var(${de === 'Inés' ? '--ines' : '--sergio'})"></span>`;
+      const fila = (de, n, v, s1) => `<div class="pos-row dv-row"><span class="nm">${dot(de)}<span>${esc(n)}</span></span><span class="v">${eur2(v)}</span><span class="s1">${s1}</span><span class="s2"></span></div>`;
+      const sub = sig ? `Próximo: ${esc(nCorto(sig.p))}, el ${fechaIso(sig.pago)}` : sinDatos ? 'Aún sin datos' : cobrados.length ? `Este año, ${eur2(total)}` : 'Tus posiciones no reparten dividendo';
+      let h = '';
+      if (prox.length) h += '<div class="dv-t">Próximos cobros</div>' + prox.map(x => fila(x.p.de, nCorto(x.p), x.eur, `<b>${fechaIso(x.pago)}</b> · ${x.anunciado ? 'anunciado' : 'estimado con sus últimos pagos'}`)).join('');
+      if (cobrados.length) h += `<div class="dv-t">Cobrado este año<b>${eur2(total)}</b></div>` + cobrados.slice(0, 8).map(x => fila(x.de, x.n, x.eur, fechaIso(x.f))).join('');
+      const noT = no.map(nCorto).join(', ');
+      if (no.length) h += `<p class="dv-nota">No reparten dividendo: ${esc(noT)}${noT.endsWith('…') ? '' : '.'}</p>`;
+      if (sinDatos) h += '<div class="vacio">Aún no tengo los dividendos de tus posiciones: saldrán la próxima vez que abras la app con conexión.</div>';
+      el.innerHTML = plegH('divi', 'Ingresos por dividendos', sub, 'dividendos') + `<div class="pleg-c"><div><div class="pleg-in">${h}</div></div></div>`;
     }
     // Cada posición, plegada; al tocarla se despliegan sus alternativas y la gráfica se queda solo con ellas
     function altHTML() {
@@ -3451,7 +3512,8 @@
         <p>La cola es el camino que ha hecho; dale a <b>▶</b> para verlo moverse. Con «Comparar con» todo se mide frente a un índice: a la derecha queda lo que lo hace mejor que él.</p><p>Toca un punto para ver qué es, su análisis y lo que tiene dentro.</p>`,
       lista: () => `<h4>Lo mejor y lo peor</h4><p>Lo que más ha subido y lo que más ha bajado de lo que estás viendo, en el periodo elegido. Si comparas con un índice, es la diferencia frente a él.</p><p>Toca una fila para verla en detalle.</p>`,
       analisis: () => `<h4>El análisis</h4><p>Lo escribe la app con reglas fijas a partir de los números, sin IA. Cuenta lo que ha pasado, no lo que va a pasar, y <b>no es un consejo</b> de compra o venta.</p><p>«Lo raro» compara el movimiento con lo que esa cosa se mueve normalmente: que los chips se muevan un 3 % es habitual; que lo haga Coca-Cola, no.</p>`,
-      cartera: () => `<h4>Tu cartera</h4><p>Lo que valen hoy tus posiciones en euros, lo que han ganado o perdido en el periodo y desde que compraste (con tu importe y tu precio medio).</p><p>Va en euros, como en Trade Republic. Si una acción cotiza en dólares, su cambio en euros también recoge lo que se ha movido el dólar: si el dólar sube, lo que tienes en EE. UU. vale más.</p><p>Toca una posición para cambiarla o borrarla.</p>`,
+      cartera: () => `<h4>Tu cartera</h4><p>Lo que valen hoy tus posiciones en euros, lo que han ganado o perdido en el periodo y desde que compraste (con tu importe y tu precio medio).</p><p>Va en euros, como en Trade Republic. Si una acción cotiza en dólares, su cambio en euros también recoge lo que se ha movido el dólar: si el dólar sube, lo que tienes en EE. UU. vale más.</p><p>Toca la tarjeta para ver tus posiciones y toca una para cambiarla o borrarla.</p>`,
+      dividendos: () => `<h4>Ingresos por dividendos</h4><p>Algunas empresas reparten entre sus accionistas parte de lo que ganan: es el dividendo. Suele pagarse cada 3 meses, cada 6 o una vez al año.</p><p>La app mira en Yahoo Finance y en Nasdaq cuánto paga cada acción y qué día, y lo multiplica por las que tienes. <b>Anunciado</b>: la empresa ya ha dicho cuánto y cuándo. <b>Estimado</b>: aún no lo ha dicho; sale de sus últimos pagos.</p><p>Los importes son aproximados y ya descuentan lo que retiene Trade Republic: en una empresa de EE. UU., un 15 % allí y un 19 % en España. El día del cobro se apunta solo como ingreso en la categoría «Dividendos».</p><p>Los fondos y ETF de <b>acumulación</b> no reparten: el dividendo se queda dentro y hace subir su precio.</p>`,
       alt: () => `<h4>Alternativas parecidas</h4><p>Para cada posición, otras del mismo tipo: empresas del mismo negocio o fondos indexados parecidos. Así ves si otra lo está haciendo mejor. Todo en euros, para comparar lo mismo.</p><p>Es para comparar, <b>no es un consejo</b>: que algo haya subido más no quiere decir que vaya a seguir.</p>`,
       noticias: () => `<h4>Noticias de tus posiciones</h4><p>Titulares de Google Noticias, en español, sobre lo que tienes. Toca uno para leerlo en su web.</p>`,
       duelo: () => `<h4>Duelo</h4><p>Dos cosas frente a frente, saliendo de 0 %. Sirve para ver si van juntas o a la contra.</p>`,
@@ -3612,6 +3674,7 @@
       else if (a === 'play') togglePlay();
       else if (a === 'todos') { st.todos = !st.todos; renderBajo(); }
       else if (a === 'editar') { const p = st.pos[b.dataset.de].find(x => x.s === b.dataset.s); hojaPosicion({ ...p, de: b.dataset.de }); }
+      else if (a === 'cart') { st.pleg.cart = !st.pleg.cart; $('#bCartera').classList.toggle('on', st.pleg.cart); b.setAttribute('aria-expanded', st.pleg.cart); }
       else if (a === 'plegar') { const p = b.dataset.p; st.pleg[p] = !st.pleg[p]; b.closest('.pleg').classList.toggle('on', st.pleg[p]); b.setAttribute('aria-expanded', st.pleg[p]); if (p === 'duelo' && st.pleg[p]) requestAnimationFrame(dibujaDuelo); if (p === 'noti' && st.pleg[p]) cargaNoticias(); }
       else if (a === 'foco') {
         st.foco = st.foco === b.dataset.f ? null : b.dataset.f; st.sel = null; st.idx = null; st.zoom = 1; st.cen = null;
@@ -3697,10 +3760,10 @@
       if (!D) {
         subTend();
         $('#bTend').innerHTML = `<div class="vacio">${cargando || !errorDatos ? 'Cargando la bolsa…' : errorDatos === 'Sin conexión' ? 'Sin conexión: la bolsa se verá cuando vuelva la red.' : errorDatos === 'Sin servidor' ? TXT_SERVIDOR : 'Ahora no llegan los datos de la bolsa. Lo vuelvo a intentar en unos minutos.'}</div>`;
-        $('#bBajo').innerHTML = ''; $('#bDuelo').innerHTML = ''; $('#bNoti').innerHTML = '';
+        $('#bCartera').innerHTML = ''; $('#bBajo').innerHTML = ''; $('#bDivi').innerHTML = ''; $('#bDuelo').innerHTML = ''; $('#bNoti').innerHTML = '';
         return;
       }
-      renderTend(); renderBajo(); renderNoti();
+      renderCartera(); renderTend(); renderBajo(); renderDivi(); renderNoti();
     }
     function monta() {
       montado = true;
@@ -3711,20 +3774,22 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
         <div class="top-d"><span class="hora" id="bHora"></span><button type="button" class="ico mas" id="bMas" aria-label="Añadir posición"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ico" data-cerrar aria-label="Cerrar">${ICO.x}</button></div>
       </div>
+      <section class="sec cart" id="bCartera"></section>
       <section class="sec">
-        <div class="m-head t-head"><h3>Bolsa · Tendencia <button type="button" class="ayuda" data-ayuda="tend" aria-label="Cómo se lee">?</button></h3>
+        <div class="m-head t-head"><h3>Tendencia <button type="button" class="ayuda" data-ayuda="tend" aria-label="Cómo se lee">?</button></h3>
           <div class="cajas" id="bCajas"></div><div class="menu" id="bMenu"></div></div>
         <div class="sub t-sub" id="bSub"></div>
         <div class="tarj tend" id="bTend"></div>
       </section>
       <div id="bBajo"></div>
-      <section class="sec pleg" id="bDuelo"></section>
+      <section class="sec pleg" id="bDivi"></section>
       <section class="sec pleg" id="bNoti"></section>
+      <section class="sec pleg" id="bDuelo"></section>
     </div><div class="velo" id="bVelo"></div><div class="hoja" id="bHoja" role="dialog" aria-modal="true"></div>`;
       const R = RAIZ();
       $('#bCajas').onclick = alCajas; $('#bMas').onclick = () => hojaPosicion(null); $('#bVelo').onclick = cierraHoja;
       R.addEventListener('click', alToque);
-      R.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pleg-h')) { e.preventDefault(); e.target.click(); } });
+      R.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pleg-h, .hero[data-act]')) { e.preventDefault(); e.target.click(); } });
       $('#bPersona').onchange = e => { st.persona = e.target.value; $('#bPant').dataset.v = st.persona; st.sel = null; st.idx = null; st.foco = null; st.zoom = 1; st.cen = null; queInicial(); renderTodo(); if (D) cargaNoticias(); };
       // Mientras está abierta, se pone al día cada 5 minutos
       setInterval(() => { if (abierta() && !document.hidden) refresca(); }, 60000);
