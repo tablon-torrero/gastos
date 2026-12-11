@@ -3224,13 +3224,13 @@
     }
 
     // ───────── Ingresos por dividendos ─────────
-    // En la maqueta, inventados. En la app, los próximos vienen del servidor (Yahoo y Nasdaq) y lo cobrado, de los ingresos que apunta solo
+    // En la maqueta, inventados. En la app, los próximos vienen del servidor (Yahoo) y lo cobrado, de los ingresos que apunta solo
     function divDatos() {
       const ps = mias(), mio = new Set(ps.map(p => p.id)), porId = {}, prox = [], no = [], cobrados = [], l = servidor && servidor.dividendos;
       for (const p of todasPos()) porId[p.id] = p;
       for (const x of l || []) {
         const p = porId[x.posicion]; if (!p || !mio.has(p.id)) continue;
-        if (x.no) no.push(p); else prox.push({ p, pago: x.pago, eur: x.eur, anunciado: x.anunciado });
+        if (x.no) no.push(p); else prox.push({ p, pago: x.pago, eur: x.eur });
       }
       const ano = new Date().getFullYear();
       if (servidor) for (const f of servidor.filas) {
@@ -3256,7 +3256,7 @@
       const fila = (de, n, v, s1) => `<div class="pos-row dv-row"><span class="nm">${dot(de)}<span>${esc(n)}</span></span><span class="v">${eur2(v)}</span><span class="s1">${s1}</span><span class="s2"></span></div>`;
       const sub = sig ? `Próximo: ${esc(nCorto(sig.p))}, el ${fechaIso(sig.pago)}` : sinDatos ? 'Aún sin datos' : cobrados.length ? `Este año, ${eur2(total)}` : 'Tus posiciones no reparten dividendo';
       let h = '';
-      if (prox.length) h += '<div class="dv-t">Próximos cobros</div>' + prox.map(x => fila(x.p.de, nCorto(x.p), x.eur, `<b>${fechaIso(x.pago)}</b> · ${x.anunciado ? 'anunciado' : 'estimado con sus últimos pagos'}`)).join('');
+      if (prox.length) h += '<div class="dv-t">Próximos cobros</div>' + prox.map(x => fila(x.p.de, nCorto(x.p), x.eur, `<b>${fechaIso(x.pago)}</b> · día aproximado`)).join('');
       if (cobrados.length) h += `<div class="dv-t">Cobrado este año<b>${eur2(total)}</b></div>` + cobrados.slice(0, 8).map(x => fila(x.de, x.n, x.eur, fechaIso(x.f))).join('');
       const noT = no.map(nCorto).join(', ');
       if (no.length) h += `<p class="dv-nota">No reparten dividendo: ${esc(noT)}${noT.endsWith('…') ? '' : '.'}</p>`;
@@ -3513,7 +3513,7 @@
       lista: () => `<h4>Lo mejor y lo peor</h4><p>Lo que más ha subido y lo que más ha bajado de lo que estás viendo, en el periodo elegido. Si comparas con un índice, es la diferencia frente a él.</p><p>Toca una fila para verla en detalle.</p>`,
       analisis: () => `<h4>El análisis</h4><p>Lo escribe la app con reglas fijas a partir de los números, sin IA. Cuenta lo que ha pasado, no lo que va a pasar, y <b>no es un consejo</b> de compra o venta.</p><p>«Lo raro» compara el movimiento con lo que esa cosa se mueve normalmente: que los chips se muevan un 3 % es habitual; que lo haga Coca-Cola, no.</p>`,
       cartera: () => `<h4>Tu cartera</h4><p>Lo que valen hoy tus posiciones en euros, lo que han ganado o perdido en el periodo y desde que compraste (con tu importe y tu precio medio).</p><p>Va en euros, como en Trade Republic. Si una acción cotiza en dólares, su cambio en euros también recoge lo que se ha movido el dólar: si el dólar sube, lo que tienes en EE. UU. vale más.</p><p>Toca la tarjeta para ver tus posiciones y toca una para cambiarla o borrarla.</p>`,
-      dividendos: () => `<h4>Ingresos por dividendos</h4><p>Algunas empresas reparten entre sus accionistas parte de lo que ganan: es el dividendo. Suele pagarse cada 3 meses, cada 6 o una vez al año.</p><p>La app mira en Yahoo Finance y en Nasdaq cuánto paga cada acción y qué día, y lo multiplica por las que tienes. <b>Anunciado</b>: la empresa ya ha dicho cuánto y cuándo. <b>Estimado</b>: aún no lo ha dicho; sale de sus últimos pagos.</p><p>Los importes son aproximados y ya descuentan lo que retiene Trade Republic: en una empresa de EE. UU., un 15 % allí y un 19 % en España. El día del cobro se apunta solo como ingreso en la categoría «Dividendos».</p><p>Los fondos y ETF de <b>acumulación</b> no reparten: el dividendo se queda dentro y hace subir su precio.</p>`,
+      dividendos: () => `<h4>Ingresos por dividendos</h4><p>Algunas empresas reparten entre sus accionistas parte de lo que ganan: es el dividendo. Suele pagarse cada 3 meses, cada 6 o una vez al año.</p><p>La app mira en Yahoo Finance cuánto ha pagado cada acción en los últimos pagos y lo multiplica por las que tienes. Si la empresa aún no ha anunciado el siguiente, lo calcula con el ritmo de los anteriores. El día del cobro es <b>aproximado</b>: unos 16 días después del día ex en EE. UU. y unos 3 en Europa.</p><p>Los importes son aproximados y ya descuentan lo que retiene Trade Republic: en una empresa de EE. UU., un 15 % allí y un 19 % en España. El día del cobro se apunta solo como ingreso en la categoría «Dividendos».</p><p>Los fondos y ETF de <b>acumulación</b> no reparten: el dividendo se queda dentro y hace subir su precio.</p>`,
       alt: () => `<h4>Alternativas parecidas</h4><p>Para cada posición, otras del mismo tipo: empresas del mismo negocio o fondos indexados parecidos. Así ves si otra lo está haciendo mejor. Todo en euros, para comparar lo mismo.</p><p>Es para comparar, <b>no es un consejo</b>: que algo haya subido más no quiere decir que vaya a seguir.</p>`,
       noticias: () => `<h4>Noticias de tus posiciones</h4><p>Titulares de Google Noticias, en español, sobre lo que tienes. Toca uno para leerlo en su web.</p>`,
       duelo: () => `<h4>Duelo</h4><p>Dos cosas frente a frente, saliendo de 0 %. Sirve para ver si van juntas o a la contra.</p>`,
