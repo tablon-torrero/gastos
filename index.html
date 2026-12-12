@@ -312,7 +312,8 @@
   #hForm .chip svg { width: 16px; height: 16px; }
   #hForm .chip.on { background: var(--tc); color: #fff; }
   #hForm .chip-w { position: relative; display: inline-flex; }
-  #hForm .oculto { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+  /* El campo de fecha va encima del chip, invisible: el iPhone solo abre su calendario si se toca el campo (no hace caso a showPicker). 16px para que no haga zoom. */
+  #hForm .oculto { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   #hForm .rep { margin-left: auto; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--surface); box-shadow: var(--sh-ctrl); display: grid; place-items: center; color: var(--ink2); cursor: pointer; padding: 0; transition: background .25s, color .25s; }
   #hForm .rep svg { width: 18px; height: 18px; transition: transform .55s var(--ease); }
   #hForm .rep.on { background: var(--tc); color: #fff; }
@@ -1931,6 +1932,8 @@
       if (id === 'fFechaOtro' || id === 'fFin') { if (id === 'fFechaOtro' && $('fFechaOtro').value) F.fecha = 'otro'; pintarForm(); }
     });
     $('fFechaOtro').addEventListener('change', () => { if ($('fFechaOtro').value) F.fecha = 'otro'; pintarForm(); });
+    // Antes de que se abra el calendario, para que no empiece vacío.
+    $('fFechaOtro').addEventListener('pointerdown', fechaOtroInicial);
     $('fFin').addEventListener('change', pintarForm);
     $('fOtro').addEventListener('change', () => { F.otro = $('fOtro').checked; pintarForm(); });
     $('fImp').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('fImp').blur(); } });
@@ -1941,6 +1944,11 @@
     if (F.fecha === 'ayer') return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1, 12);
     return $('fFechaOtro').value ? isoAFecha($('fFechaOtro').value) : new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 12);
   };
+  /** Si «Otro día» está vacío, propone anteayer. */
+  function fechaOtroInicial() {
+    const i = $('fFechaOtro');
+    if (!i.value) i.value = diaISO(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 2));
+  }
   function ponerFecha(d) {
     const iso = diaISO(d), ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1);
     F.fecha = iso === diaISO(hoy) ? 'hoy' : iso === diaISO(ayer) ? 'ayer' : 'otro';
@@ -2140,11 +2148,18 @@
       if (!REDUCIR) q('#hForm [data-swap] svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 400, easing: 'cubic-bezier(.3,.9,.3,1)' });
       return;
     }
+    // «Otro día»: el toque llega al campo de fecha que tapa el chip (el móvil abre su calendario solo).
+    // En el ordenador, o con el teclado desde el chip, se abre con showPicker.
+    if (t.id === 'fFechaOtro') {
+      fechaOtroInicial(); F.fecha = 'otro'; pintarForm();
+      if (matchMedia('(pointer: fine)').matches) try { t.showPicker(); } catch (e) { /* ya abierto */ }
+      return;
+    }
     const ch = t.closest('.chip[data-f]');
     if (ch) {
       if (ch.dataset.f === 'otro') {
         const i = $('fFechaOtro');
-        if (!i.value) i.value = diaISO(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 2));
+        fechaOtroInicial();
         try { i.showPicker(); } catch (e) { i.focus(); }
       }
       F.fecha = ch.dataset.f; pintarForm(); return;
