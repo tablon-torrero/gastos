@@ -133,6 +133,8 @@
   #inicio .t-bar .hoy span { font-style: normal; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 10px; line-height: 12px; font-weight: 600; color: rgba(255,255,255,.85); white-space: nowrap; }
   #inicio .t-cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.75); }
   #inicio .t-cap b { color: #fff; font-weight: 600; }
+  #inicio .t-falta { width: 100%; border: 0; border-radius: 12px; padding: 11px 12px; margin-top: 14px; background: rgba(255,255,255,.18); color: #fff; font-weight: 600; font-size: 14px; text-align: left; cursor: pointer; }
+  #inicio .t-falta[hidden] { display: none; }
   #inicio .t-bal { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: 14px; color: rgba(255,255,255,.86); }
   #inicio .t-bal b { color: #fff; font-weight: 600; }
   #inicio .saldar { border: 0; border-radius: 10px; padding: 7px 12px; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; transition: background .2s, transform .15s; flex: none; }
@@ -219,7 +221,28 @@
   #hLim .l-m { width: 100%; display: grid; grid-template-columns: 1fr auto 16px; gap: 10px; align-items: center; border: 0; background: transparent; color: inherit; padding: 11px 10px; border-radius: 12px; text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s; }
   #hLim .l-m:hover, #hLim .l-m:focus-visible { background: var(--soft); }
   #hLim .l-m small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
-  #hLim .l-m .hereda { color: var(--muted); font-weight: 500; }
+  #hLim .l-m small.mal { color: var(--peligro); }
+  #hLim .l-m.cerrado > .num { color: var(--muted); }
+  #hLim .l-m .cambia { animation: lCambia 1.4s; border-radius: 6px; }
+  @keyframes lCambia { 0%, 40% { background: color-mix(in srgb, var(--sergio) 28%, transparent); } }
+  #hLim .l-res { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 20px; background: color-mix(in srgb, var(--pos) 12%, var(--surface)); }
+  #hLim .l-res.mal { background: color-mix(in srgb, #c9302c 14%, var(--surface)); }
+  #hLim .l-anual { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 0; border-radius: 12px; padding: 12px 10px; margin-bottom: 4px; background: var(--soft); color: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  #hLim .l-exp { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--surface); color: inherit; box-shadow: var(--sh-panel); text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+  #hLim .l-exp svg { width: 20px; height: 20px; flex: none; transition: transform .3s var(--ease); }
+  #hLim .l-exp small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  #hLim .l-exp[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  #hLim .l-exp[aria-pressed=true] small { color: inherit; opacity: .7; }
+  #hLim .l-exp[aria-pressed=true] svg { transform: translateY(-3px); }
+  #hLim #lTodos + .h-imp { margin-top: 0; }
+  #hLim #lTodos[hidden] + .h-imp { margin-top: 16px; }
+  #hLim .l-doce { background: var(--surface); border-radius: 16px; box-shadow: var(--sh-panel); padding: 6px 14px; }
+  #hLim .l-doce label { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 15px; font-weight: 600; }
+  #hLim .l-doce label > span:first-child { flex: 1; }
+  #hLim .l-doce input { width: 96px; border: 0; border-radius: 10px; padding: 8px 10px; background: var(--soft); color: inherit; font-size: 16px; font-weight: 600; text-align: right; outline: none; }
+  #hLim .l-doce input:focus { box-shadow: 0 0 0 2px var(--sergio); }
+  #hLim .h-acc .pri:disabled { opacity: .4; cursor: default; }
+  #hLim [hidden] { display: none !important; }
   #hLim .l-m svg { width: 14px; height: 14px; color: var(--muted); }
   @container (min-width: 700px) {
     #inicio .home { padding: 20px 24px 120px; }
@@ -981,29 +1004,57 @@
   /** Mes "aaaa-mm" → número de mes (año·12 + mes − 1), como _k de los movimientos. */
   const kDe = desde => { const p = String(desde).split('-').map(Number); return p[0] * 12 + p[1] - 1; };
 
-  /** Límite mensual de la vista v en el mes k: el último puesto hasta ese mes. Vacío o 0 = sin límite. */
+  /** Límite puesto («base») de la vista v en el mes k: el último hasta ese mes, sin los cambios a mano. Vacío o 0 = sin límite. */
   function limiteDe(limites, v, k) {
     let x = null, kx = -Infinity;
-    (limites || []).forEach(l => { const kl = kDe(l.desde); if (l.vista === v && kl <= k && kl >= kx) { kx = kl; x = l.importe; } });
+    (limites || []).forEach(l => { const kl = kDe(l.desde); if (l.vista === v && !l.solo && kl <= k && kl >= kx) { kx = kl; x = l.importe; } });
     const n = Number(x);
     return x === '' || x == null || !(n > 0) ? null : n;
   }
-  /** ¿Tiene el mes k su propia fila de límite (aunque sea "sin límite")? Si no, hereda la anterior. */
-  const limitePropio = (limites, v, k) => (limites || []).some(l => l.vista === v && kDe(l.desde) === k);
+  /** Mes desde el que se arrastra lo gastado de más. */
+  const K_LIMITES = 2026 * 12;
 
-  /** Primer mes en que la vista v tiene algún gasto o ingreso suyo (khoy si no tiene ninguno). */
-  const primerMes = (movs, v, khoy) => movs.reduce((k, m) =>
-    REPARTIDOS.indexOf(m.tipo) !== -1 && parte(m, v) > 0.004 ? Math.min(k, m._k) : k, khoy);
+  /** ¿Tiene límite puesto cada mes de ese año? */
+  const anioCompleto = (limites, v, anio) => Array.from({ length: 12 }, (_, i) => limiteDe(limites, v, anio * 12 + i)).every(Boolean);
 
-  /** Años con datos (del más nuevo al más antiguo) y sus meses, del más reciente hacia atrás, de k0 a khoy. */
-  function aniosLimite(k0, khoy) {
-    const r = [];
-    for (let a = Math.floor(khoy / 12); a >= Math.floor(k0 / 12); a--) {
-      const meses = [];
-      for (let k = Math.min(khoy, a * 12 + 11); k >= Math.max(k0, a * 12); k--) meses.push(k);
-      r.push({ anio: a, meses });
+  /**
+   * Límites de la vista v de K_LIMITES a kFin: { k: { base, lim, solo, g } }. gastos = { k: neto }.
+   * r = lo que se le quita a cada mes por lo de los anteriores. Negativo es colchón: tapa excesos, pero no sube el
+   * límite por encima del puesto. Lo que un mes se pasa se reparte entre los que quedan del año; lo de diciembre,
+   * entre los 12 del año siguiente (el colchón no pasa).
+   */
+  function calculaLimites(limites, v, gastos, khoy, kFin) {
+    const out = {}, manos = {};
+    (limites || []).forEach(l => { if (l.vista === v && l.solo && l.importe !== '') manos[kDe(l.desde)] = Number(l.importe); });
+    let r = 0;
+    for (let k = K_LIMITES; k <= kFin; k++) {
+      const base = limiteDe(limites, v, k), solo = k in manos, g = gastos[k] || 0, anio = Math.floor(k / 12), fin = anio * 12 + 11;
+      if (!base || !anioCompleto(limites, v, anio)) {   // faltan límites: sin repartir
+        out[k] = { base, lim: solo ? manos[k] : base, solo, g };
+        r = 0;
+        continue;
+      }
+      const cabe = base - r;
+      out[k] = { base, lim: solo ? manos[k] : Math.max(0, Math.min(base, cabe)), solo, g };
+      // Cerrado cuenta lo gastado; el mes en curso, si ya se ha pasado; los que vienen, su límite
+      const usa = k < khoy ? g : solo ? Math.max(manos[k], k === khoy ? g : 0) : Math.max(0, cabe, k === khoy ? g : 0);
+      const x = usa - cabe;
+      if (k === fin) r = Math.max(0, x) / 12; else r += x / (fin - k);
+      if (Math.abs(r) < 1e-9) r = 0;
     }
-    return r;
+    return out;
+  }
+
+  /** Los límites como quedarían tras apiLimite(op): lo mismo que hace el servidor, para enseñarlo antes de guardar. */
+  function aplicaLimite(limites, op) {
+    const { vista, modo, desde, importe } = op, otras = f => (limites || []).filter(l => l.vista !== vista || !f(l));
+    if (modo === 'anio') {
+      return otras(l => l.desde.slice(0, 4) === String(op.anio)).concat(op.importes
+        .map((x, i) => ({ vista, desde: op.anio + '-' + String(i + 1).padStart(2, '0'), importe: x }))
+        .filter((l, i) => i === 0 || l.importe !== op.importes[i - 1]));
+    }
+    if (modo === 'mes') return otras(l => l.solo && l.desde === desde).concat(importe === '' ? [] : [{ vista, desde, importe, solo: true }]);
+    return otras(l => l.desde >= desde && l.desde.slice(0, 4) === desde.slice(0, 4)).concat([{ vista, desde, importe }]);
   }
 
   /** Lo que apuntan solos los recurrentes. */
@@ -1121,7 +1172,7 @@
   // Lo que mete al mes un plan { on, imp, cada } (0 si está parado)
   const planAlMes = p => p && p.on && p.imp > 0 && CADAS[p.cada] ? Math.round(p.imp * CADAS[p.cada][2] * 100) / 100 : 0;
 
-  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, limitePropio, primerMes, aniosLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, aplicaLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
     pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones, CADAS, planAlMes };
   // ===== FIN LÓGICA =====
 
@@ -1510,8 +1561,9 @@
   <div class="cols">
     <div class="col-t">
       <article class="tarjeta" id="tarjeta">
-        <div class="t-fila1"><div class="t-lbl" id="tLbl"></div><button class="t-lim-btn" id="tLimBtn" type="button" aria-label="Límite mensual">${svg('lim')}</button></div>
+        <div class="t-fila1"><div class="t-lbl" id="tLbl"></div><button class="t-lim-btn" id="tLimBtn" type="button" aria-label="Límites">${svg('lim')}</button></div>
         <div class="t-num num"><span class="cifra" id="tCifra"></span></div>
+        <button class="t-falta" id="tFalta" type="button" hidden></button>
         <div class="t-lim" id="tLim">
           <div class="t-bar" id="tBar" role="img"><i class="lleno" id="tLleno"></i><i class="hoy" id="tHoy"><span>hoy</span></i></div>
           <div class="t-cap"><span>Día a día</span><span id="tCap"></span></div>
@@ -1547,7 +1599,7 @@
       if (b.closest('[data-seg=per]') && b.dataset.v !== S.per) { S.per = b.dataset.v; S.saldar = false; pintarInicio(true); return; }
       if (b.dataset.ir) return abrirPanel(b.dataset.ir);
       if (b.hasAttribute('data-nuevo')) return abrirForm(null);
-      if (b.id === 'tLimBtn') return abrirLimite();
+      if (b.id === 'tLimBtn' || b.id === 'tFalta') return abrirLimite();
       if (b.id === 'tSaldar') return saldar();
     });
     ini.addEventListener('keydown', ev => {
@@ -1572,10 +1624,21 @@
   const afecta = (m, v) => m.tipo === 'pendiente' ? (v === 'conjunto' || m.pagador === v)
     : m.tipo === 'liquidacion' ? true : parte(m, v) > 0.004;
 
+  /** Límites de la vista v desde K_LIMITES hasta el año que viene, con lo arrastrado ya repartido. */
+  function limitesDe(v, limites) {
+    const gastos = {};
+    D.movimientos.forEach(m => { if (m._k >= K_LIMITES) gastos[m._k] = (gastos[m._k] || 0) + (m.clase === 'ingreso' ? -1 : 1) * parte(m, v); });
+    return calculaLimites(limites || D.limites, v, gastos, KHOY, (kAnio(KHOY) + 1) * 12 + 11);
+  }
+  /** Límite de la vista v en el mes k, con lo arrastrado (null si no tiene; 0 si ya no queda nada). */
+  const limiteMes = (v, k) => { const x = limitesDe(v)[k]; return x ? x.lim : null; };
+  /** ¿Le falta a esta persona poner los límites de este año? */
+  const faltanLimites = v => v !== 'conjunto' && !!servidor && !anioCompleto(D.limites, v, kAnio(KHOY));
+
   /** Cómo va el límite de la vista v en el mes k (null si no tiene). */
   function datosLimite(v, k) {
-    const T = limiteDe(D.limites, v, k);
-    if (!T) return null;
+    const T = limiteMes(v, k);
+    if (T === null) return null;
     const movs = enRango(k, k);
     const cobrados = netoDe(movs.filter(esFijo), v);
     const F = cobrados + fijosPendientes(D.recurrentes, k, v);
@@ -1601,6 +1664,8 @@
     const l = S.per === 'mes' ? datosLimite(v, KHOY) : null;
     $('tLim').hidden = !l;
     $('tLimBtn').hidden = S.per !== 'mes';
+    $('tFalta').hidden = !faltanLimites(v);
+    $('tFalta').textContent = `Pon los límites de ${kAnio(KHOY)}`;
     if (l) {
       tar.dataset.e = l.estado;
       const V = Math.max(0, l.V), g = Math.max(0, l.g);
@@ -1723,23 +1788,31 @@
     q('#inicio .dock').animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 150, easing: ease, fill: 'backwards' });
   }
 
-  // ───────── Hoja del límite mensual ─────────
-  // Dos vistas en la misma hoja: la lista de años (plegados) con sus meses y el editor de un mes (LK)
-  let LK = KHOY;
+  // ───────── Hoja de los límites ─────────
+  // Tres vistas en la misma hoja: los años con sus meses, los 12 límites de un año y un mes suelto
+  let LE = null;        // lo que se edita: { k, exp, tocado } un mes · { anio } un año
+  let limAntes = null;  // los límites pintados antes, para resaltar los que cambian
   function montarLimite() {
-    $('hLim').innerHTML = `<div class="velo"><div class="hoja" role="dialog" aria-modal="true" aria-label="Límite mensual">
+    $('hLim').innerHTML = `<div class="velo"><div class="hoja" role="dialog" aria-modal="true" aria-label="Límites">
   <div class="asa"></div>
   <div class="h-head"><button class="ico volver" type="button" data-volver aria-label="Volver a los meses" hidden>${svg('izq', 'stroke-width="2.2"')}</button>
-    <div class="h-tit"><h3 id="lTit">Límite mensual</h3><div class="h-quien"><i class="dot" id="lDot"></i><span id="lQuien"></span></div></div>
+    <div class="h-tit"><h3 id="lTit">Límites</h3><div class="h-quien"><i class="dot" id="lDot"></i><span id="lQuien"></span></div></div>
     <button class="ico" type="button" data-cerrar aria-label="Cerrar">${svg('x', 'stroke-width="2"')}</button></div>
-  <div class="l-anios" id="lAnios"></div>
+  <div id="lLista"><div class="l-res" id="lArr"></div><div class="l-anios" id="lAnios"></div></div>
   <div id="lEdit" hidden>
+  <div class="h-t" id="lTodos"><span>Todos los meses</span></div>
   <label class="h-imp"><input class="num" id="lImp" type="text" inputmode="decimal" autocomplete="off" aria-label="Límite en euros"><span>€</span></label>
-  <div class="h-t"><span id="lFt"></span><span class="num" id="lFtot"></span></div>
-  <div class="h-fijos" id="lFijos"></div>
+  <div id="lDeAnio">
+    <div class="h-t"><span>O cada mes a tu gusto</span></div>
+    <div class="l-doce" id="lDoce"></div>
+  </div>
+  <button class="l-exp" id="lExp" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span>Expandir hacia arriba<small id="lExpS"></small></span></button>
   <div class="h-res" id="lRes"></div>
-  <p class="h-nota">Los fijos salen de Ajustes › Recurrentes. Si cambias un recurrente, esto se recalcula solo.</p>
-  <div class="h-acc"><button type="button" class="sec" data-quitar>Quitar límite</button><button type="button" class="pri" data-guardar>Guardar límite</button></div>
+  <div id="lDeMes">
+    <div class="h-t"><span id="lFt"></span><span class="num" id="lFtot"></span></div>
+    <div class="h-fijos" id="lFijos"></div>
+  </div>
+  <div class="h-acc"><button type="button" class="sec" data-quitar></button><button type="button" class="pri" data-guardar>Guardar</button></div>
   </div>
 </div></div>`;
     const c = $('hLim');
@@ -1748,15 +1821,28 @@
       if (ev.target.closest('[data-volver]')) return verMesesLimite();
       const a = ev.target.closest('.l-a');
       if (a) { const ab = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', ab); a.parentNode.classList.toggle('abierto', ab); return; }
+      const an = ev.target.closest('.l-anual');
+      if (an) return editarAnio(Number(an.dataset.anio));
       const m = ev.target.closest('.l-m');
-      if (m) return editarLimite(Number(m.dataset.k));
-      if (ev.target.closest('[data-guardar]')) return guardarLimite(leerLimite());
-      if (ev.target.closest('[data-quitar]')) return guardarLimite('');
+      if (m) return editarMes(Number(m.dataset.k));
+      if (ev.target.closest('#lExp')) { LE.exp = !LE.exp; return ponerMes(); }
+      if (ev.target.closest('[data-guardar]')) return guardarLimite(opLimite());
+      if (ev.target.closest('[data-quitar]')) return guardarLimite(LE.anio ? { vista: S.vista, modo: 'anio', anio: LE.anio, importes: new Array(12).fill('') }
+        : { vista: S.vista, modo: 'mes', desde: mesIso(LE.k), importe: '' });
     });
-    $('lImp').addEventListener('input', resumenLimite);
-    $('lImp').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); q('#hLim [data-guardar]').click(); } });
+    c.addEventListener('input', ev => {
+      if (ev.target.id === 'lImp') {
+        LE.tocado = true;
+        if (LE.anio) qa('#lDoce input').forEach(x => { x.value = $('lImp').value; });
+      } else if (ev.target.closest('#lDoce')) $('lImp').value = importeComun();
+      resumenLimite();
+    });
+    c.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); q('#hLim [data-guardar]').click(); } });
   }
-  const leerLimite = () => { const n = numES($('lImp').value); return n > 0 ? r2(n) : 0; };
+  const leerImporte = x => { const n = numES(x.value); return n > 0 ? r2(n) : 0; };
+  const escribirImporte = n => n || n === 0 ? fmtIn(r2(n)).replace(/,00$/, '') : '';
+  /** El importe de los 12 meses si es el mismo; si no, vacío. */
+  const importeComun = () => { const l = qa('#lDoce input').map(x => x.value); return l.every(x => x === l[0]) ? l[0] : ''; };
 
   /** Los fijos del mes k para la vista v: lo ya apuntado por los recurrentes y lo que falta por llegar. */
   function fijosDelMes(v, k) {
@@ -1771,72 +1857,145 @@
     return l.sort((a, b) => a.d - b.d);
   }
 
-  /** Abre la hoja con los años plegados, del más nuevo al más antiguo. */
   function abrirLimite() {
     $('lDot').className = 'dot d-' + S.vista; $('lQuien').textContent = nombreVista(S.vista);
+    limAntes = null;
+    $('lAnios').innerHTML = '';
     pintarAniosLimite();
     verMesesLimite(true);
+    if (faltanLimites(S.vista)) editarAnio(kAnio(KHOY));
     abrirHoja($('hLim'));
   }
 
+  /** Los años, del que viene hacia atrás, con sus meses de diciembre a enero. Se abre desplegado el actual. */
   function pintarAniosLimite() {
-    const v = S.vista, abiertos = qa('#lAnios .l-anio.abierto').map(x => x.dataset.anio);
-    $('lAnios').innerHTML = aniosLimite(primerMes(D.movimientos, v, KHOY), KHOY).map(({ anio, meses }) => {
-      const ab = abiertos.indexOf(String(anio)) !== -1;
-      return `<div class="l-anio${ab ? ' abierto' : ''}" data-anio="${anio}">
+    const v = S.vista, c = limitesDe(v), este = kAnio(KHOY), abiertos = $('lAnios').children.length ? qa('#lAnios .l-anio.abierto').map(x => Number(x.dataset.anio)) : [este];
+    let sig = KHOY + 1;
+    while (c[sig + 1] && c[sig].solo) sig++;
+    const baja = c[sig].base && !c[sig].solo ? c[sig].base - c[sig].lim : 0, arr = $('lArr');
+    arr.hidden = !c[sig].base || !anioCompleto(D.limites, v, este);
+    arr.classList.toggle('mal', baja > 0.5);
+    arr.innerHTML = baja > 0.5 ? `Por lo que ${v === 'conjunto' ? 'arrastráis' : 'arrastras'}, <b class="num">${eur0(baja)} menos</b> al mes desde ${MESES[kMes(sig)]}.`
+      : `No ${v === 'conjunto' ? 'arrastráis' : 'arrastras'} nada de otros meses.`;
+    let h = '';
+    for (let anio = este + 1; anio * 12 >= K_LIMITES; anio--) {
+      const ab = abiertos.indexOf(anio) !== -1, bases = Array.from({ length: 12 }, (_, i) => c[anio * 12 + i].base), lleno = bases.every(Boolean);
+      h += `<div class="l-anio${ab ? ' abierto' : ''}" data-anio="${anio}">
       <button class="l-a" type="button" aria-expanded="${ab}"><span class="num">${anio}</span>${svg('chev', 'stroke-width="2.2"')}</button>
-      <div class="l-meses"><div>${meses.map(k => {
-        const T = limiteDe(D.limites, v, k), propio = limitePropio(D.limites, v, k);
-        return `<button class="l-m" type="button" data-k="${k}"><span>${nomMes(k)}${k === KHOY ? '<small>Este mes</small>' : ''}</span>
-          <span class="num${propio ? '' : ' hereda'}">${T ? eur0(T) : 'Sin límite'}</span>${svg('der', 'stroke-width="2.2"')}</button>`;
-      }).join('')}</div></div></div>`;
-    }).join('');
+      <div class="l-meses"><div><button class="l-anual" type="button" data-anio="${anio}"><span>Límite del año</span><span class="num">${!lleno ? 'Ponerlo' : bases.every(b => b === bases[0]) ? eur0(bases[0]) + ' al mes' : 'Según el mes'}</span></button>`;
+      for (let k = anio * 12 + 11; k >= anio * 12; k--) {
+        const x = c[k], mal = x.lim !== null && x.g > x.lim + 0.5, cerrado = k < KHOY;
+        const sub = cerrado || (k === KHOY && mal) ? `<small class="${mal ? 'mal' : ''}">Gastado ${eur0(x.g)}</small>` : k === KHOY ? '<small>Este mes</small>' : x.solo ? '<small>Cambiado a mano</small>' : '';
+        const cambia = limAntes && limAntes[k] && Math.round(limAntes[k].lim) !== Math.round(x.lim);
+        h += `<button class="l-m${cerrado ? ' cerrado' : ''}" type="button" data-k="${k}"><span>${nomMes(k)}${sub}</span>
+          <span class="num${cambia ? ' cambia' : ''}">${x.lim === null ? 'Sin límite' : eur0(x.lim)}</span>${svg('der', 'stroke-width="2.2"')}</button>`;
+      }
+      h += '</div></div></div>';
+    }
+    $('lAnios').innerHTML = h;
+    limAntes = c;
   }
 
-  /** Vuelve de un mes a la lista de años (cerrar = abrir la hoja de nuevo, con todo plegado). */
   function verMesesLimite(nueva) {
-    if (nueva) qa('#lAnios .l-anio').forEach(x => x.classList.remove('abierto'));
-    $('lEdit').hidden = true; $('lAnios').hidden = false;
+    $('lEdit').hidden = true; $('lLista').hidden = false;
     q('#hLim [data-volver]').hidden = true;
-    $('lTit').textContent = 'Límite mensual';
-    if (!nueva && !REDUCIR) $('lAnios').animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    $('lTit').textContent = 'Límites';
+    if (!nueva && !REDUCIR) $('lLista').animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 
-  /** El editor del límite del mes k: importe, fijos de ese mes y lo que queda para el día a día. */
-  function editarLimite(k) {
-    LK = k;
-    const v = S.vista, T = limiteDe(D.limites, v, k), fijos = fijosDelMes(v, k);
-    $('lTit').textContent = `${nomMes(k)} ${kAnio(k)}`;
+  function verEditorLimite(titulo) {
+    $('lTit').textContent = titulo;
     q('#hLim [data-volver]').hidden = false;
-    $('lAnios').hidden = true; $('lEdit').hidden = false;
+    $('lLista').hidden = true; $('lEdit').hidden = false;
+    $('lDeAnio').hidden = $('lTodos').hidden = !LE.anio; $('lDeMes').hidden = !!LE.anio;
+    q('#hLim .hoja').scrollTop = 0;
     if (!REDUCIR) $('lEdit').animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    $('lImp').value = T ? fmtIn(T).replace(/,00$/, '') : '';
+    resumenLimite();
+    setTimeout(() => $('lImp').focus({ preventScroll: true }), 200);
+  }
+
+  /** Los 12 límites puestos de un año: uno para todos o cada mes el suyo. */
+  function editarAnio(anio) {
+    LE = { anio };
+    $('lDoce').innerHTML = Array.from({ length: 12 }, (_, i) => `<label><span>${nomMes(anio * 12 + i)}</span><input class="num" type="text" inputmode="decimal" autocomplete="off" aria-label="Límite de ${MESES[i]}" value="${escribirImporte(limiteDe(D.limites, S.vista, anio * 12 + i))}"><span>€</span></label>`).join('');
+    $('lImp').value = importeComun();
+    $('lExp').hidden = true;
+    const qt = q('#hLim [data-quitar]');
+    qt.textContent = 'Quitar límite';
+    qt.hidden = S.vista !== 'conjunto' || !anioCompleto(D.limites, S.vista, anio);   // el de cada uno es obligatorio
+    verEditorLimite('Límite de ' + anio);
+  }
+
+  /** Un mes suelto: solo ese, o de ese a diciembre. */
+  function editarMes(k) {
+    const v = S.vista;
+    if (!anioCompleto(D.limites, v, kAnio(k))) return editarAnio(kAnio(k));
+    const dic = kMes(k) === 11, fijos = fijosDelMes(v, k);
+    LE = { k, exp: dic };                       // diciembre manda en el año siguiente: siempre se expande
+    $('lExp').hidden = dic;
+    $('lExpS').textContent = `De ${MESES[kMes(k)]} a diciembre, y el año que viene`;
     $('lFt').textContent = 'Fijos de ' + MESES[kMes(k)];
     $('lFtot').textContent = eur(fijos.reduce((s, f) => s + f.imp, 0));
     $('lFijos').innerHTML = fijos.length ? fijos.map(f => `<div class="h-fijo"><span class="e">${esc(f.e)}</span>
       <span>${esc(f.t)}<small>${esc(f.s)}</small></span><span class="num">${eur(f.imp)}</span></div>`).join('')
       : '<div class="h-fijo"><span></span><span style="color:var(--muted)">No hay recurrentes este mes</span><span></span></div>';
-    q('#hLim [data-quitar]').hidden = !T;
+    const qt = q('#hLim [data-quitar]');
+    qt.textContent = 'Quitar cambio';
+    qt.hidden = !limitesDe(v)[k].solo;
+    ponerMes();
+    verEditorLimite(`${nomMes(k)} ${kAnio(k)}`);
+  }
+  function ponerMes() {
+    const x = limitesDe(S.vista)[LE.k];
+    if (!LE.tocado) $('lImp').value = escribirImporte(Math.round(LE.exp ? x.base : x.lim));
+    $('lExp').setAttribute('aria-pressed', LE.exp);
     resumenLimite();
-    setTimeout(() => $('lImp').focus({ preventScroll: true }), 200);
   }
 
+  /** Lo que se mandaría a guardar con lo que hay escrito (null si falta algo). */
+  function opLimite() {
+    const vista = S.vista;
+    if (LE.anio) {
+      const importes = qa('#lDoce input').map(leerImporte);
+      return importes.every(Boolean) ? { vista, modo: 'anio', anio: LE.anio, importes } : null;
+    }
+    const importe = leerImporte($('lImp'));
+    return importe ? { vista, modo: LE.exp ? 'hasta' : 'mes', desde: mesIso(LE.k), importe } : null;
+  }
+
+  /** Qué pasará al guardar. */
   function resumenLimite() {
-    const T = leerLimite(), F = fijosDelMes(S.vista, LK).reduce((s, f) => s + f.imp, 0), V = T - F, res = $('lRes');
-    res.classList.toggle('mal', T > 0 && V <= 0);
-    res.innerHTML = !T ? 'Escribe cuánto quieres gastar como máximo al mes, contando los fijos.'
-      : V <= 0 ? `Este límite no llega ni para los fijos (${eur(F)}).`
-      : `Para el día a día te quedan <b class="num">${eur(V)}</b> al mes, unos <b class="num">${eur(V / diasDe(LK))}</b> al día.`;
+    const op = opLimite(), res = $('lRes'), v = S.vista;
+    q('#hLim [data-guardar]').disabled = !op;
+    res.classList.remove('mal');
+    if (!op) { res.textContent = LE.anio ? 'Escribe el límite de los 12 meses, contando los fijos.' : 'Escribe cuánto quieres gastar como máximo, contando los fijos.'; return; }
+    const antes = limitesDe(v), luego = limitesDe(v, aplicaLimite(D.limites, op));
+    const k = LE.k || (LE.anio === kAnio(KHOY) ? KHOY : LE.anio * 12), x = luego[k], T = x.lim;
+    let t;
+    if (LE.anio || LE.exp) {
+      t = x.base - T > 0.5 ? `Con lo arrastrado de otros meses, ${MESES[kMes(k)]} se queda en <b class="num">${eur0(T)}</b>.` : `${nomMes(k)} tendrá <b class="num">${eur0(T)}</b>.`;
+    } else {
+      let j = Math.max(k, KHOY - 1) + 1;
+      while (luego[j + 1] && luego[j].solo) j++;
+      t = Math.abs(antes[j].lim - luego[j].lim) < 0.5 ? (k < KHOY ? 'Los demás meses no cambian: de un mes cerrado cuenta lo gastado.' : 'Los demás meses no cambian.')
+        : `Los meses siguientes pasan de ${eur0(antes[j].lim)} a <b class="num">${eur0(luego[j].lim)}</b>.`;
+    }
+    if (!LE.anio && k >= KHOY) {
+      const F = fijosDelMes(v, k).reduce((s, f) => s + f.imp, 0);
+      res.classList.toggle('mal', T <= F);
+      t += T <= F ? ` No llega ni para los fijos (${eur(F)}).` : ` Para el día a día quedan <b class="num">${eur0(T - F)}</b>.`;
+    }
+    res.innerHTML = t;
   }
 
-  /** Guarda el límite del mes LK; vale también para los meses siguientes que no tengan el suyo. */
-  async function guardarLimite(importe) {
+  async function guardarLimite(op) {
+    if (!op) return;
     const bs = qa('#hLim .h-acc button');
     bs.forEach(b => b.disabled = true);
     try {
-      cargarServidor(await apiT('apiLimite', { vista: S.vista, desde: mesIso(LK), importe }));
+      cargarServidor(await apiT('apiLimite', op));
       repintar(); pintarAniosLimite(); verMesesLimite();
-      aviso((importe ? 'Límite guardado' : 'Límite quitado') + ' en ' + MESES[kMes(LK)]);
+      aviso(op.importe === '' || (op.importes && !op.importes[0]) ? 'Quitado' : 'Límite guardado');
     } catch (e) {
       aviso(esDeRed(e) ? 'Para cambiar el límite hace falta conexión' : 'No se pudo guardar: ' + (e.message || e));
     } finally { bs.forEach(b => b.disabled = false); }
@@ -2355,7 +2514,7 @@
     contar($('cNum'), total, 650);
     // Parte del límite usada (con fijos) y la del mes anterior con su propio límite: solo en Mes, en gastos y sin categoría
     const conLim = CU.modo === 'mes' && CU.serie === 'gasto' && !CU.cat;
-    const T = conLim ? limiteDe(D.limites, v, CU.k) : null, hl = $('cLim');
+    const T = conLim ? limiteMes(v, CU.k) : null, hl = $('cLim');
     hl.hidden = !T;
     if (T) {
       const p = pctLimite(total, T);
@@ -2364,7 +2523,7 @@
       hl.title = `Límite de ${MESES[kMes(CU.k)]}: ${eur0(T)}`;
     }
     // Si el mes anterior no tenía límite, se compara con el de este mes
-    const Tp = T && kAnt() >= k0 ? limiteDe(D.limites, v, kAnt()) : null, Ta = Tp || (T && kAnt() >= k0 ? T : null), ha = $('cLimAnt');
+    const Tp = T && kAnt() >= k0 ? limiteMes(v, kAnt()) : null, Ta = Tp || (T && kAnt() >= k0 ? T : null), ha = $('cLimAnt');
     ha.hidden = !Ta;
     if (Ta) {
       const pa = pctLimite(totalDe(movsPer(kAnt(), curso)), Ta), mA = MESES[kMes(kAnt())];
@@ -3831,6 +3990,8 @@
     // 2) Después: subir lo pendiente y traer lo último del servidor
     await procesarCola();
     const ok = await refrescar();
+    // Los límites de este año hay que ponerlos: mientras falten, la hoja se abre sola al entrar
+    if (ok && perfil() && S.vista === perfil() && faltanLimites(S.vista) && !panel && !hojaAbierta()) abrirLimite();
     if (!ok && !cache) aviso('Sin conexión y sin datos guardados en este móvil todavía');
     else if (!ok) aviso('Sin conexión: ves los últimos datos guardados');
   })();
