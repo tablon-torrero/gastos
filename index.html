@@ -144,7 +144,8 @@
   #inicio .t-bar .hoy span { font-style: normal; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 10px; line-height: 12px; font-weight: 600; color: rgba(255,255,255,.85); white-space: nowrap; }
   #inicio .t-bar[hidden] { display: none; }
   #inicio .t-cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.75); }
-  #inicio .t-cap b { color: #fff; font-weight: 600; }
+  #inicio .t-cap[hidden] { display: none; }
+#inicio .t-cap b { color: #fff; font-weight: 600; }
   #inicio .t-falta { width: 100%; border: 0; border-radius: 12px; padding: 11px 12px; margin-top: 14px; background: rgba(255,255,255,.18); color: #fff; font-weight: 600; font-size: 14px; text-align: left; cursor: pointer; }
   #inicio .t-falta[hidden] { display: none; }
   #inicio .t-bal { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: 14px; color: rgba(255,255,255,.86); }
@@ -1063,6 +1064,14 @@
     return out;
   }
 
+  /** Lo que diciembre de ese año pasaría al siguiente si se cerrara con lo gastado hasta ahora (positivo superávit,
+   *  negativo déficit). null si a uno de los dos años le faltan límites: entonces no pasa nada. */
+  function pasaAlSiguiente(limites, v, gastos, anio) {
+    if (!anioCompleto(limites, v, anio) || !anioCompleto(limites, v, anio + 1)) return null;
+    const k = (anio + 1) * 12;
+    return calculaLimites(limites, v, gastos, k, k)[k].arrastre;
+  }
+
   /** Los límites como quedarían tras apiLimite(op): lo mismo que hace el servidor, para enseñarlo antes de guardar. */
   function aplicaLimite(limites, op) {
     const { vista, modo, desde, importe } = op, otras = f => (limites || []).filter(l => l.vista !== vista || !f(l));
@@ -1208,7 +1217,7 @@
   // Lo que mete al mes un plan { on, imp, cada } (0 si está parado)
   const planAlMes = p => p && p.on && p.imp > 0 && CADAS[p.cada] ? Math.round(p.imp * CADAS[p.cada][2] * 100) / 100 : 0;
 
-  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, aplicaLimite, norm, encaja, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, pasaAlSiguiente, aplicaLimite, norm, encaja, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
     pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones, CADAS, planAlMes };
   // ===== FIN LÓGICA =====
 
@@ -1622,7 +1631,8 @@
         <button class="t-falta" id="tFalta" type="button" hidden></button>
         <div class="t-lim" id="tLim">
           <div class="t-bar" id="tBar" role="img"><i class="lleno" id="tLleno"></i><i class="hoy" id="tHoy"><span class="num" id="tToca"></span></i></div>
-          <div class="t-cap"><span>Día a día</span><span id="tCap"></span></div>
+          <div class="t-cap" id="tDia"><span>Día a día</span><span id="tCap"></span></div>
+          <div class="t-cap" id="tPasa" hidden><span id="tPasaLbl"></span><b class="num" id="tPasaImp"></b></div>
         </div>
         <div class="t-bal"><span id="tBal"></span><button class="saldar" id="tSaldar" type="button">Saldar</button></div>
       </article>
@@ -1681,11 +1691,15 @@
   const afecta = (m, v) => m.tipo === 'pendiente' ? (v === 'conjunto' || m.pagador === v)
     : m.tipo === 'liquidacion' ? true : parte(m, v) > 0.004;
 
-  /** Límites de la vista v desde K_LIMITES hasta el año que viene, con lo arrastrado ya repartido. */
-  function limitesDe(v, limites) {
+  /** Gasto neto de la vista v en cada mes desde K_LIMITES: { k: neto }. */
+  function gastosMes(v) {
     const gastos = {};
     D.movimientos.forEach(m => { if (m._k >= K_LIMITES) gastos[m._k] = (gastos[m._k] || 0) + (m.clase === 'ingreso' ? -1 : 1) * parte(m, v); });
-    return calculaLimites(limites || D.limites, v, gastos, KHOY, (kAnio(KHOY) + 1) * 12 + 11);
+    return gastos;
+  }
+  /** Límites de la vista v desde K_LIMITES hasta el año que viene, con lo arrastrado ya repartido. */
+  function limitesDe(v, limites) {
+    return calculaLimites(limites || D.limites, v, gastosMes(v), KHOY, (kAnio(KHOY) + 1) * 12 + 11);
   }
   /** Límite de la vista v en el mes k, con lo arrastrado (null si no tiene; puede ser negativo). */
   const limiteMes = (v, k) => { const x = limitesDe(v)[k]; return x ? x.lim : null; };
@@ -1734,6 +1748,14 @@
       $('tBar').hidden = l.V <= 0;
       $('tCap').innerHTML = l.V <= 0 ? `<b class="num">${eur0(l.V)}</b>` : `<b class="num">${eur0(g)}</b> de ${eur0(l.V)}`;
       $('tBar').setAttribute('aria-label', `${ESTADO[l.estado]}: llevas ${eur0(g)} de ${eur0(l.V)} del día a día; a día de hoy tocarían ${eur0(l.esperado)}`);
+      // En diciembre, lo que pasa al año que viene. Si ya no queda nada para el mes, ocupa el sitio del día a día
+      const pasa = kMes(KHOY) === 11 ? pasaAlSiguiente(D.limites, v, gastosMes(v), kAnio(KHOY)) : null;
+      $('tPasa').hidden = pasa === null;
+      $('tDia').hidden = pasa !== null && l.V <= 0;
+      if (pasa !== null) {
+        $('tPasaLbl').textContent = `${Math.round(pasa) < 0 ? 'Deuda' : 'Ingreso'} para ${kAnio(KHOY) + 1}`;
+        $('tPasaImp').textContent = conSigno(Math.abs(pasa));
+      }
     } else delete tar.dataset.e;
     const b = balance();
     $('tBal').innerHTML = S.saldar && b ? `¿Apuntar que ${esc(b.deudor)} le paga <b class="num">${eur(b.importe)}</b> a ${esc(b.acreedor)}?` : textoBalance(v);
