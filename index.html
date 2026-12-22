@@ -30,9 +30,9 @@
     --font: -apple-system, "SF Pro Text", Inter, Roboto, system-ui, sans-serif;
     --bg: #f2f3f5; --surface: #ffffff; --soft: #eff1f4; --line: #e8eaee; --thumb: #ffffff;
     --ink: #15171c; --ink2: #434854; --muted: #687080;
-    --sergio: #3a72e0; --ines: #e0662f; --conj: #14a06f; --peligro: #c9302c; --pos: #12784a;
-    --card-s: #1d3e8e; --card-i: #8f3a17; --card-c: #0d5a45; --card-t: #2b3040;
-    --card-bien: #0d5a45; --card-rapido: #8a5300; --card-pasado: #8e1f2b;
+    --sergio: #3a72e0; --ines: #f0299a; --conj: #14a06f; --peligro: #c9302c; --pos: #12784a;
+    --card-s: #1d3e8e; --card-i: #e0218a; --card-c: #0d5a45; --card-t: #2b3040;
+    --card-bien: #0d5a45; --card-cerca: #8a5300; --card-pasado: #8e1f2b;
     --aviso: #b54708; --aviso-bg: #fdefe3;
     --t-tema: #5b5bd6; --t-rec: #0f8f7e; --t-cat: #c27c0e;
     --sh-ctrl: 0 1px 2px rgba(18,22,33,.06);
@@ -44,9 +44,9 @@
     color-scheme: dark;
     --bg: #0c0d10; --surface: #15171c; --soft: #1d2027; --line: #252930; --thumb: #2a2e37;
     --ink: #eef0f4; --ink2: #c2c6cf; --muted: #8c93a1;
-    --sergio: #5b8df0; --ines: #f0814e; --conj: #2fbf8a; --peligro: #f06b63; --pos: #4cc583;
-    --card-s: #24489c; --card-i: #9a4220; --card-c: #0f6650; --card-t: #353b4a;
-    --card-bien: #0f6650; --card-rapido: #94600a; --card-pasado: #962634;
+    --sergio: #5b8df0; --ines: #ff5ebc; --conj: #2fbf8a; --peligro: #f06b63; --pos: #4cc583;
+    --card-s: #24489c; --card-i: #e0218a; --card-c: #0f6650; --card-t: #353b4a;
+    --card-bien: #0f6650; --card-cerca: #94600a; --card-pasado: #962634;
     --aviso: #f2a05f; --aviso-bg: #3a2416;
     --t-tema: #8b8bf0; --t-rec: #35c2ae; --t-cat: #e9a63c;
     --sh-ctrl: none; --sh-panel: 0 0 0 1px #1e2128; --sh-flota: 0 18px 40px -10px rgba(0,0,0,.8);
@@ -104,10 +104,21 @@
   #inicio .seg.quieto::before { transition: none; }
   #inicio .seg button { position: relative; z-index: 1; border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 13px; line-height: 18px; color: var(--muted); cursor: pointer; transition: color .25s; }
   #inicio .seg button.on { color: var(--ink); }
-  #inicio .persona { position: relative; }
+  #inicio .b-bolsa { flex: none; width: 38px; height: 38px; margin-left: auto; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); cursor: pointer; transition: transform .15s var(--ease); }
+  #inicio .b-bolsa:active { transform: scale(.92); }
+  #inicio .b-bolsa svg { width: 18px; height: 18px; }
+  #inicio .persona { position: relative; min-width: 0; }
   #inicio .persona select { appearance: none; -webkit-appearance: none; height: 38px; padding: 0 34px 0 28px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-ctrl); font-weight: 600; font-size: 14px; cursor: pointer; }
+  #inicio .top .persona select { width: 100%; padding: 0 28px 0 26px; text-overflow: ellipsis; }
   #inicio .persona .dot { position: absolute; left: 12px; top: 15px; pointer-events: none; }
   #inicio .persona svg { position: absolute; right: 10px; top: 11px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  @media (max-width: 600px) {   /* en el móvil, solo el punto de color: al tocarlo se elige de quién */
+    #inicio .persona { flex: none; width: 38px; height: 38px; }
+    #inicio .top .persona select { padding: 0; color: transparent; }
+    #inicio .persona option { color: var(--ink); background: var(--surface); }
+    #inicio .persona svg { display: none; }
+    #inicio .persona .dot { left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+  }
   #inicio .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; transition: background .4s; }
   #inicio .d-Sergio { background: var(--sergio); }
   #inicio .d-Inés { background: var(--ines); }
@@ -116,7 +127,7 @@
   #inicio .tarjeta[data-v="Inés"] { --tc: var(--card-i); }
   #inicio .tarjeta[data-v="conjunto"] { --tc: var(--card-c); }
   #inicio .tarjeta[data-e=bien] { --tc: var(--card-bien); }
-  #inicio .tarjeta[data-e=rapido] { --tc: var(--card-rapido); }
+  #inicio .tarjeta[data-e=cerca] { --tc: var(--card-cerca); }
   #inicio .tarjeta[data-e=pasado] { --tc: var(--card-pasado); }
   #inicio .t-fila1 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   #inicio .t-lbl { font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255,255,255,.74); }
@@ -160,6 +171,13 @@
   #inicio .menu button .ok { margin-left: auto; color: var(--ink); opacity: 0; transition: opacity .15s; }
   #inicio .menu button.on { font-weight: 600; }
   #inicio .menu button.on .ok { opacity: 1; }
+  .busca { flex: 0 1 45%; min-width: 0; margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 10px; height: 36px; border-radius: 12px; background: var(--soft); color: var(--muted); transition: box-shadow .2s; }
+  .busca:focus-within { box-shadow: 0 0 0 1.5px var(--line), 0 0 0 3px color-mix(in srgb, var(--sergio) 25%, transparent); }
+  .busca svg { width: 16px; height: 16px; flex: none; }
+  .busca input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: 400 16px/20px var(--font); padding: 0; }
+  .busca input::placeholder { color: var(--muted); font-size: 14px; }
+  .busca button { flex: none; width: 28px; height: 28px; margin-right: -6px; border: 0; border-radius: 9px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  .busca button[hidden] { display: none; }
   #inicio .m-lista { background: var(--surface); border-radius: 18px; box-shadow: var(--sh-panel); overflow: hidden; transition: background .4s; }
   #inicio .gh { display: flex; justify-content: space-between; padding: 12px 16px 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
   #inicio .fila { display: grid; grid-template-columns: 38px 1fr auto; gap: 0 12px; align-items: center; padding: 10px 16px; position: relative; cursor: pointer; background: var(--surface); transition: background .2s; }
@@ -1082,15 +1100,33 @@
     return t;
   }
 
-  /** Cómo va el límite: V = lo que queda para el día a día; el ritmo admite un 10 % de margen. */
+  /** Cómo va el límite: V = lo que hay para el día a día y esperado = lo que tocaría llevar hoy (la marca de la barra).
+   *  Verde (bien) con holgura, naranja (cerca) desde el 90 % de la marca y rojo (pasado) al superarla, en los euros que se ven. */
   function estadoLimite({ T, F, g, dia, diasMes }) {
-    const V = T - F, esperado = Math.max(0, V) * dia / diasMes, margen = 0.1 * Math.max(0, V);
-    const estado = g > V ? 'pasado' : g > esperado + margen ? 'rapido' : 'bien';
+    const V = T - F, esperado = Math.max(0, V) * dia / diasMes, marca = Math.round(esperado);
+    const estado = V <= 0 || Math.round(g) > marca ? 'pasado' : g > 0 && g >= 0.9 * marca ? 'cerca' : 'bien';
     return { V, esperado, estado, queda: V - g };
   }
 
   /** Parte del límite usada (nunca negativa). */
   const pctLimite = (gastado, T) => T > 0 ? Math.max(0, gastado / T) : null;
+
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  /**
+   * ¿Encaja el movimiento con lo buscado? Cada palabra tiene que estar en el nombre, la nota o la categoría, o ser el
+   * importe (el total o la parte de la vista): «45» encuentra 45,00 y 45,90; «45,9», 45,90.
+   */
+  function encaja(m, busca, v) {
+    const txt = norm([m.comercio, m.categoria, m.nota, m.texto, m.tipo === 'liquidacion' ? 'transferencia' : ''].join(' '));
+    const imps = [m.importe, parte(m, v)].map(x => Math.abs(Number(x) || 0).toFixed(2).replace('.', ','));
+    return norm(busca).replace(/€/g, ' ').split(' ').filter(Boolean).every(p => {
+      if (txt.indexOf(p) !== -1) return true;
+      if (!/^\d[\d.,]*$/.test(p)) return false;
+      const n = /^\d{1,3}(\.\d{3})+(,\d*)?$/.test(p) ? p.replace(/\./g, '') : p.replace('.', ',');
+      return imps.some(x => n.indexOf(',') === -1 ? x.split(',')[0] === n : x.indexOf(n) === 0);
+    });
+  }
 
   /** Categorías que ve la vista v: las suyas y las de los dos (conjunto: solo las de los dos). */
   const catsDe = (categorias, v, clase) => (categorias || []).filter(c => c.tipo === clase &&
@@ -1172,7 +1208,7 @@
   // Lo que mete al mes un plan { on, imp, cada } (0 si está parado)
   const planAlMes = p => p && p.on && p.imp > 0 && CADAS[p.cada] ? Math.round(p.imp * CADAS[p.cada][2] * 100) / 100 : 0;
 
-  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, aplicaLimite, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, aplicaLimite, norm, encaja, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
     pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones, CADAS, planAlMes };
   // ===== FIN LÓGICA =====
 
@@ -1193,7 +1229,6 @@
     return Number(s);
   };
   const fmtIn = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
-  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const color = v => v === 'conjunto' ? 'var(--conj)' : v === PA ? 'var(--sergio)' : 'var(--ines)';
   const nombreVista = v => v === 'conjunto' ? 'Compartidos' : v;
@@ -1430,6 +1465,7 @@
     dash: '<path d="M4 20h16M7 16V9M11 16V4M15 16v-6M19 16v-3"/>',
     bolsa: '<path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/>',
     lim: '<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 14 3.5-4.5"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/>',
+    lupa: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
     filtro: '<path d="M4 7h16M7 12h10M10 17h4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     ord: '<path d="M4 6h16M4 12h11M4 18h6"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     rep: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
@@ -1548,13 +1584,23 @@
   }
 
   // ───────── Inicio ─────────
-  const S = { vista: perfil() || PA, per: 'mes', orden: 'fecha', saldar: false };
+  const S = { vista: perfil() || PA, per: 'mes', orden: 'fecha', saldar: false, busca: '' };
   const opcionesVista = () => VISTAS.map(v => `<option value="${esc(v)}">${esc(nombreVista(v))}</option>`).join('');
+
+  /** Buscador de una lista de movimientos: al escribir (o al borrar con la x) llama a alBuscar(texto). */
+  const htmlBusca = id => `<div class="busca" id="${id}">${svg('lupa', 'stroke-width="2"')}<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buscar" aria-label="Buscar movimientos por nombre, importe o categoría"><button type="button" aria-label="Borrar la búsqueda" hidden>${svg('x', 'stroke-width="2"')}</button></div>`;
+  function montarBusca(id, alBuscar) {
+    const i = q('input', $(id)), x = q('button', $(id)), va = () => { x.hidden = !i.value; alBuscar(i.value.trim()); };
+    i.addEventListener('input', va);
+    i.addEventListener('keydown', ev => { if (ev.key === 'Enter') i.blur(); });
+    x.addEventListener('click', () => { i.value = ''; va(); i.focus(); });
+  }
 
   function montarInicio() {
     $('inicio').innerHTML = `<div class="home">
   <header class="top">
     <div class="seg per" data-seg="per" role="group" aria-label="Periodo"><button type="button" data-v="mes"></button><button type="button" data-v="anio"></button></div>
+    <button class="b-bolsa" type="button" data-ir="pBolsa" aria-label="Bolsa">${svg('bolsa', 'stroke-width="1.8"')}</button>
     <div class="persona"><i class="dot"></i><select id="selVista" aria-label="Ver gastos de">${opcionesVista()}</select>${svg('chev', 'stroke-width="2"')}</div>
   </header>
   <div class="cola" id="cola" role="status" hidden></div>
@@ -1573,6 +1619,7 @@
     </div>
     <section class="movs">
       <div class="m-head"><h2>Movimientos<span class="cnt" id="mCnt"></span></h2>
+        ${htmlBusca('mBusca')}
         <button class="filtro" id="mFiltro" type="button" aria-label="Ordenar movimientos" aria-haspopup="menu" aria-expanded="false" data-menu>${svg('filtro', 'stroke-width="2"')}</button>
         <div class="menu" role="menu" aria-label="Ordenar por"><div class="mt">Ordenar por</div>
           <button type="button" role="menuitemradio" data-o="fecha">${svg('cal', 'stroke-width="1.8"')}<span>Fecha<small>Lo más reciente arriba</small></span>${svg('ok', 'class="ok" stroke-width="2.2"')}</button>
@@ -1585,7 +1632,6 @@
     <button type="button" data-ir="pAjustes" aria-label="Ajustes">${svg('gear', 'stroke-width="1.8"')}</button>
     <button type="button" class="mas" data-nuevo aria-label="Añadir gasto o ingreso">${svg('mas', 'stroke-width="2.2"')}</button>
     <button type="button" data-ir="pCuadro" aria-label="Cuadro de mando">${svg('dash', 'stroke-width="1.8"')}</button>
-    <button type="button" data-ir="pBolsa" aria-label="Bolsa">${svg('bolsa', 'stroke-width="1.8"')}</button>
   </nav>
 </div>`;
     const ini = $('inicio');
@@ -1607,6 +1653,7 @@
       if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); f.click(); }
     });
     $('selVista').addEventListener('change', ev => cambiarVista(ev.target.value));
+    montarBusca('mBusca', t => { S.busca = t; pintarLista(false); });
   }
 
   /** Cambia de quién se ven los gastos (Inicio y Cuadro). Elegir a una persona la recuerda como dueña del móvil. */
@@ -1655,7 +1702,7 @@
     return v === b.deudor ? `Debes ${imp} a ${esc(b.acreedor)}` : `${esc(b.deudor)} te debe ${imp}`;
   }
 
-  const ESTADO = { bien: 'Vas bien', rapido: 'Vas por encima del ritmo', pasado: 'Te has pasado del límite' };
+  const ESTADO = { bien: 'Vas bien', cerca: 'Cerca de lo que toca hoy', pasado: 'Llevas más de lo que toca hoy' };
   function pintarTarjeta(animar) {
     const v = S.vista, [k0, k1] = rangoInicio(), tar = $('tarjeta');
     tar.dataset.v = v;
@@ -1673,8 +1720,7 @@
       // La marca vertical: lo que tocaría llevar gastado hoy. Si ya no queda nada para el mes, solo la cifra, sin barra
       const pos = l.dia / l.diasMes * 100;
       $('tHoy').style.left = pos + '%';
-      $('tToca').textContent = eur0(l.esperado);
-      $('tToca').style.transform = `translateX(-${pos}%)`;   // para que la cifra no se salga por los bordes
+      $('tToca').textContent = eur0(l.esperado).replace(/\s*€/, '');
       $('tBar').hidden = l.V <= 0;
       $('tCap').innerHTML = l.V <= 0 ? `<b class="num">${eur0(l.V)}</b>` : `<b class="num">${eur0(g)}</b> de ${eur0(l.V)}`;
       $('tBar').setAttribute('aria-label', `${ESTADO[l.estado]}: llevas ${eur0(g)} de ${eur0(l.V)} del día a día; a día de hoy tocarían ${eur0(l.esperado)}`);
@@ -1733,8 +1779,8 @@
 
   function htmlLista(v) {
     const [k0, k1] = rangoInicio();
-    const pend = D.movimientos.filter(m => m.tipo === 'pendiente' && afecta(m, v)).sort((a, b) => b.fecha - a.fecha);
-    const resto = enRango(k0, k1).filter(m => m.tipo !== 'pendiente' && afecta(m, v));
+    const pend = D.movimientos.filter(m => m.tipo === 'pendiente' && afecta(m, v) && encaja(m, S.busca, v)).sort((a, b) => b.fecha - a.fecha);
+    const resto = enRango(k0, k1).filter(m => m.tipo !== 'pendiente' && afecta(m, v) && encaja(m, S.busca, v));
     let h = pend.length ? `<div class="gh" data-k="g-pend"><span>Por clasificar</span></div>` + pend.map(m => fila(m, v)).join('') : '';
     if (S.orden === 'importe') {
       const val = m => m.tipo === 'liquidacion' ? m.importe : parte(m, v);
@@ -1749,7 +1795,7 @@
         h += fila(m, v);
       });
     }
-    if (!pend.length && !resto.length) h = `<div class="vacio">${S.per === 'mes' ? 'Aún no hay movimientos este mes.' : 'Aún no hay movimientos este año.'} Apunta uno con el botón +.</div>`;
+    if (!pend.length && !resto.length) h = S.busca ? `<div class="vacio">Nada con «${esc(S.busca)}» en ${S.per === 'mes' ? MESES[kMes(KHOY)] : kAnio(KHOY)}.</div>` : `<div class="vacio">${S.per === 'mes' ? 'Aún no hay movimientos este mes.' : 'Aún no hay movimientos este año.'} Apunta uno con el botón +.</div>`;
     return { h, n: pend.length + resto.length };
   }
 
@@ -2390,7 +2436,7 @@
 
   // ───────── Cuadro de mando ─────────
   // serie 'gasto': la cifra y las categorías son el gasto neto (los ingresos restan, en verde al final); las barras, lo gastado cada día
-  const CU = { modo: 'mes', k: KHOY, serie: 'gasto', cat: null, ver: 'cats', orden: 'fecha', sel: null, cuantos: 40 };
+  const CU = { modo: 'mes', k: KHOY, serie: 'gasto', cat: null, ver: 'cats', orden: 'fecha', sel: null, cuantos: 40, busca: '' };
   const ICO_TODAS = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
   I.todas = ICO_TODAS;
   const okC = () => svg('ok', 'class="ok" stroke-width="2.2"');
@@ -2435,6 +2481,7 @@
   </section>
   <section class="sec">
     <div class="m-head"><h3 id="cSecT"></h3>
+      ${htmlBusca('cBusca')}
       <button class="filtro" type="button" data-menu aria-label="Ver y ordenar" aria-haspopup="menu" aria-expanded="false">${svg('filtro', 'stroke-width="2"')}</button>
       <div class="menu" role="menu">
         <div id="cVerA"><div class="mt">Ver</div><button type="button" data-ver="cats">Por categoría${okC()}</button><button type="button" data-ver="movs">Movimientos${okC()}</button></div>
@@ -2447,6 +2494,7 @@
 </div>`;
     const p = $('pCuadro');
     p.addEventListener('click', clicCuadro);
+    montarBusca('cBusca', t => { CU.busca = t; CU.cuantos = 40; pintarListaC(false); });
     p.addEventListener('keydown', ev => { const f = ev.target.closest('.fila[data-id]'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); f.click(); } });
     $('cSel').addEventListener('change', ev => { CU.sel = null; cambiarVista(ev.target.value); if (CU.cat && catsCuadro().indexOf(CU.cat) === -1) { CU.cat = null; pintarCuadro(); } });
   }
@@ -2538,7 +2586,7 @@
     $('cEjes').style.setProperty('--n', n); $('cEjes').style.setProperty('--gap', gap);
     // Reutiliza las barras si el número no cambia, para que crezcan o encojan en vez de aparecer de golpe
     if (cont.children.length !== n + 1) {
-      cont.innerHTML = datosG.map((d, i) => `<button type="button" class="b" data-i="${i}" style="--i:${i}"><span class="pila"><i class="f"></i><i class="v"></i></span></button>`).join('') + '<div class="media"><span>media</span></div>';
+      cont.innerHTML = datosG.map((d, i) => `<button type="button" class="b" data-i="${i}" style="--i:${i}"><span class="pila"><i class="f"></i><i class="v"></i></span></button>`).join('') + '<div class="media"><span class="num"></span></div>';
       void cont.offsetHeight;
     }
     datosG.forEach((d, i) => {
@@ -2555,7 +2603,7 @@
     });
     cont.classList.toggle('sel', CU.sel !== null);
     const med = q('.media', cont);
-    med.hidden = media < 0.005; med.style.setProperty('--m', Math.min(H, media / max * H) + 'px');
+    med.hidden = media < 0.005; q('span', med).textContent = eur0(media); med.style.setProperty('--m', Math.min(H, media / max * H) + 'px');
     $('cEjes').innerHTML = datosG.map((d, i) => `<span>${CU.modo === 'anio' || i === 0 || (i + 1) % 5 === 0 ? d.et : ''}</span>`).join('');
     pintarTip();
   }
@@ -2575,11 +2623,11 @@
   }
 
   function pintarListaC(animar) {
-    const lista = $('cLista'), curso = enCurso(), v = S.vista, verMovs = CU.cat || CU.ver === 'movs';
+    const lista = $('cLista'), curso = enCurso(), v = S.vista, verMovs = CU.cat || CU.ver === 'movs' || CU.busca;   // al buscar, siempre movimientos
     $('cSecT').textContent = verMovs ? 'Movimientos' : 'Por categoría';
     $('cChip').hidden = !CU.cat;
     if (CU.cat) $('cChip').innerHTML = `<span>${esc(emoCat(CU.cat, CU.serie))}</span>${esc(CU.cat)}<span class="x">${svg('x')}</span>`;
-    $('cVerA').hidden = !!CU.cat; $('cVerB').hidden = !verMovs;
+    $('cVerA').hidden = !!(CU.cat || CU.busca); $('cVerB').hidden = !verMovs;
     qa('#pCuadro [data-ver]').forEach(b => b.classList.toggle('on', b.dataset.ver === CU.ver));
     qa('#pCuadro [data-orden]').forEach(b => b.classList.toggle('on', b.dataset.orden === CU.orden));
     $('cSerie').innerHTML = `<div class="mt">Mostrar</div>
@@ -2609,7 +2657,7 @@
           <div class="barra"><i style="--w:${x / top * 100}%"></i></div></button>`;
       }).join('') || '<div class="vacio">Nada en este periodo.</div>';
     } else {
-      const l = movsPer(CU.k);
+      const l = movsPer(CU.k).filter(m => encaja(m, CU.busca, v));
       const fila = m => {
         const p = parte(m, v), ing = m.clase === 'ingreso';
         const sub = (CU.cat ? '' : catDe(m)) + (m.tipo === 'comun' && v !== 'conjunto' && m.pagador !== v ? (CU.cat ? '' : ', ') + `pagó ${m.pagador}` : '');
@@ -2629,7 +2677,7 @@
         });
       }
       if (l.length > CU.cuantos) h += `<button type="button" class="mas-btn" data-masmovs>Ver ${Math.min(40, l.length - CU.cuantos)} más</button>`;
-      lista.innerHTML = h || '<div class="vacio">Nada en este periodo.</div>';
+      lista.innerHTML = h || `<div class="vacio">${CU.busca ? `Nada con «${esc(CU.busca)}» en ${nomPer(CU.k, CU.modo)}.` : 'Nada en este periodo.'}</div>`;
     }
     if (animar && !REDUCIR) qa('#cLista > *').slice(0, 14).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
       { duration: 300, delay: i * 18, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
