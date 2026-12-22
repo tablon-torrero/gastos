@@ -1072,6 +1072,16 @@
     return calculaLimites(limites, v, gastos, k, k)[k].arrastre;
   }
 
+  /** Lo que baja el límite de los meses siguientes por haberse pasado en el mes en curso k: { k: primer mes que baja, baja }.
+   *  null si no se ha pasado, no se reparte (faltan límites) o no queda en el año ningún mes que baje. */
+  function bajaDespues(limites, v, gastos, k) {
+    const fin = Math.floor(k / 12) * 12 + 11, con = calculaLimites(limites, v, gastos, k, fin);
+    if (!con[k] || con[k].lim === null) return null;
+    const sin = calculaLimites(limites, v, Object.assign({}, gastos, { [k]: Math.min(gastos[k] || 0, con[k].lim) }), k, fin);
+    for (let s = k + 1; s <= fin; s++) if (sin[s].lim - con[s].lim > 0.004) return { k: s, baja: sin[s].lim - con[s].lim };
+    return null;
+  }
+
   /** Los límites como quedarían tras apiLimite(op): lo mismo que hace el servidor, para enseñarlo antes de guardar. */
   function aplicaLimite(limites, op) {
     const { vista, modo, desde, importe } = op, otras = f => (limites || []).filter(l => l.vista !== vista || !f(l));
@@ -1217,7 +1227,7 @@
   // Lo que mete al mes un plan { on, imp, cada } (0 si está parado)
   const planAlMes = p => p && p.on && p.imp > 0 && CADAS[p.cada] ? Math.round(p.imp * CADAS[p.cada][2] * 100) / 100 : 0;
 
-  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, pasaAlSiguiente, aplicaLimite, norm, encaja, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
+  const L = { PERSONAS, parte, paDe, ocurrencia, eur, eur0, kDe, limiteDe, K_LIMITES, anioCompleto, calculaLimites, pasaAlSiguiente, bajaDespues, aplicaLimite, norm, encaja, esFijo, netoDe, hastaDia, fijosPendientes, estadoLimite,
     pctLimite, catsDe, usoCats, ordenCats, variacion, pesoTxt, topsDe, limpiaNombre, fxDe, nombreCorto, participaciones, CADAS, planAlMes };
   // ===== FIN LÓGICA =====
 
@@ -1745,13 +1755,22 @@
       const pos = l.dia / l.diasMes * 100;
       $('tHoy').style.left = pos + '%';
       $('tToca').textContent = eur0(l.esperado).replace(/\s*€/, '');
-      $('tBar').hidden = l.V <= 0;
       $('tCap').innerHTML = l.V <= 0 ? `<b class="num">${eur0(l.V)}</b>` : `<b class="num">${eur0(g)}</b> de ${eur0(l.V)}`;
       $('tBar').setAttribute('aria-label', `${ESTADO[l.estado]}: llevas ${eur0(g)} de ${eur0(l.V)} del día a día; a día de hoy tocarían ${eur0(l.esperado)}`);
-      // En diciembre, lo que pasa al año que viene. Si ya no queda nada para el mes, ocupa el sitio del día a día
-      const pasa = kMes(KHOY) === 11 ? pasaAlSiguiente(D.limites, v, gastosMes(v), kAnio(KHOY)) : null;
-      $('tPasa').hidden = pasa === null;
-      $('tDia').hidden = pasa !== null && l.V <= 0;
+      // En diciembre, lo que pasa al año que viene; otro mes, si se ha pasado del límite, lo que baja el siguiente.
+      // Al pasarse, esa línea ocupa el sitio de la barra y del día a día. Los fijos por apuntar cuentan, como en la barra
+      const dic = kMes(KHOY) === 11, pasado = Math.round(l.g) > Math.round(l.V), gastos = gastosMes(v);
+      gastos[KHOY] = l.F + l.g;
+      const pasa = dic ? pasaAlSiguiente(D.limites, v, gastos, kAnio(KHOY)) : null;
+      const baja = !dic && pasado ? bajaDespues(D.limites, v, gastos, KHOY) : null;
+      const cambia = (pasa !== null || baja !== null) && (pasado || l.V <= 0);
+      $('tPasa').hidden = pasa === null && baja === null;
+      $('tDia').hidden = cambia;
+      $('tBar').hidden = cambia || l.V <= 0;
+      if (baja !== null) {
+        $('tPasaLbl').textContent = `El límite de ${MESES[kMes(baja.k)]} bajará`;
+        $('tPasaImp').textContent = baja.baja < 1 ? eur(baja.baja) : eur0(baja.baja);
+      }
       if (pasa !== null) {
         $('tPasaLbl').textContent = `${Math.round(pasa) < 0 ? 'Deuda' : 'Ingreso'} para ${kAnio(KHOY) + 1}`;
         $('tPasaImp').textContent = conSigno(Math.abs(pasa));
