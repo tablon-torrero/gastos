@@ -1366,7 +1366,8 @@
       } else if (op.op === 'borrar') porId.delete(String(op.id));
     });
     D = { movimientos: [...porId.values()].map(prep), categorias: servidor ? servidor.categorias : [],
-      recurrentes: (servidor && servidor.recurrentes) || [], limites: (servidor && servidor.limites) || [] };
+      recurrentes: (servidor && servidor.recurrentes) || [],
+      limites: cola.filter(op => op.op === 'limite').reduce((l, op) => op.ops.reduce(aplicaLimite, l), (servidor && servidor.limites) || []) };
   }
 
   function cargarServidor(p) {
@@ -1384,6 +1385,12 @@
   function quitarMov(id) {
     if (!servidor) return;
     servidor.filas = servidor.filas.filter(f => String(f[0]) !== String(id));
+    guardarJSON(CACHE_K, servidor);
+  }
+
+  function ponerLimites(l) {
+    if (!servidor || !l) return;
+    servidor.limites = l;
     guardarJSON(CACHE_K, servidor);
   }
 
@@ -1417,6 +1424,7 @@
         const op = cola[0];
         try {
           if (op.op === 'guardar') aplicarMov((await apiT('apiGuardar', op.g)).mov);
+          else if (op.op === 'limite') ponerLimites((await apiT('apiLimite', op.ops)).limites);
           else quitarMov((await apiT('apiBorrar', op.id)).borrado);
           cola.shift(); guardarJSON(COLA_K, cola);
         } catch (e) {
@@ -1428,6 +1436,7 @@
     } finally {
       procesando = false;
       reconstruir(); repintar(); pintarCola();
+      if ($('lAnios')) pintarAniosLimite();
     }
   }
 
@@ -1435,7 +1444,8 @@
     const el = $('cola'); if (!el) return;
     const n = cola.length;
     el.hidden = !n;
-    if (n) el.textContent = n === 1 ? '1 movimiento sin subir: se subirá solo al volver la conexión' : `${n} movimientos sin subir: se subirán solos al volver la conexión`;
+    const que = cola.some(op => op.op === 'limite') ? 'cambio' : 'movimiento';
+    if (n) el.textContent = n === 1 ? `1 ${que} sin subir: se subirá solo al volver la conexión` : `${n} ${que}s sin subir: se subirán solos al volver la conexión`;
   }
 
   async function refrescar() {
@@ -2019,18 +2029,13 @@
       + (T <= F ? ` No llega ni para los fijos (${eur(F)}).` : ` Para el día a día quedan <b class="num">${eur0(T - F)}</b>.`);
   }
 
-  async function guardarLimite(ops) {
+  /** Se ve al momento y se sube por detrás, como los movimientos (y espera en la cola si no hay conexión). */
+  function guardarLimite(ops) {
     if (!ops) return;
     if (!ops.length) return verMesesLimite();
-    const bs = qa('#hLim .h-acc button');
-    bs.forEach(b => b.disabled = true);
-    try {
-      for (const op of ops) cargarServidor(await apiT('apiLimite', op));
-      repintar(); pintarAniosLimite(); verMesesLimite();
-      aviso(ops[0].modo === 'anio' && !ops[0].importes[0] ? 'Límite quitado' : 'Límite guardado');
-    } catch (e) {
-      aviso(esDeRed(e) ? 'Para cambiar el límite hace falta conexión' : 'No se pudo guardar: ' + (e.message || e));
-    } finally { bs.forEach(b => b.disabled = false); }
+    encolar({ op: 'limite', ops });
+    pintarAniosLimite(); verMesesLimite();
+    aviso(ops[0].modo === 'anio' && !ops[0].importes[0] ? 'Límite quitado' : 'Límite guardado');
   }
 
   // ───────── Formulario de gasto, ingreso o transferencia ─────────
