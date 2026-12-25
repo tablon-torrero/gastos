@@ -3165,7 +3165,9 @@
     const todasPos = () => [...st.pos.Sergio.map(p => ({ ...p, de: 'Sergio' })), ...st.pos['Inés'].map(p => ({ ...p, de: 'Inés' }))];
     const mias = () => todasPos().filter(p => st.persona === 'Los dos' || p.de === st.persona);
     // En la gráfica y en los totales, solo lo que ya tiene algo invertido y datos de mercado
-    const misPos = () => mias().filter(p => p.imp > 0 && D && D.s[p.s]);
+    // Una posición en otra moneda no cuenta hasta tener su cambio: si no, el total saldría mal
+    const conDatos = s => !!(D && D.s[s] && (!fxInfo(s) || fxDe(s)));
+    const misPos = () => mias().filter(p => p.imp > 0 && conDatos(p.s));
     // Alternativas: las del catálogo; si no está, en un fondo los ETF amplios y en una acción el ETF de su sector y sus mayores empresas
     const SECTOR_ETF = { Technology: 'XLK', 'Financial Services': 'XLF', 'Consumer Cyclical': 'XLY', 'Communication Services': 'XLC', Healthcare: 'XLV', Industrials: 'XLI',
       'Consumer Defensive': 'XLP', Energy: 'XLE', Utilities: 'XLU', 'Real Estate': 'XLRE', 'Basic Materials': 'XLB' };
@@ -3458,7 +3460,7 @@
     }
     // ───────── Tu cartera: lo primero de la pantalla; al tocar la tarjeta se despliegan las posiciones ─────────
     function renderCartera() { const el = $('#bCartera'); el.innerHTML = carteraHTML(); el.classList.toggle('on', !!st.pleg.cart); }
-    const sinDatos = () => mias().filter(p => !(p.imp > 0 && D && D.s[p.s]));
+    const sinDatos = () => mias().filter(p => !(p.imp > 0 && conDatos(p.s)));
     const motivoSin = p => p.imp > 0 ? 'Sin datos de la bolsa: no cuenta en el total. Tócala para revisarla.' : p.aps && p.aps.some(a => a.pendiente) ? 'Aportación pendiente: se suma cuando haya precio de ese día.' : p.plan && p.plan.on ? 'Empieza el ' + fechaIso(p.plan.prox) + '.' : 'Aún no tienes nada en ella.';
     const sinDatosHTML = () => sinDatos().map(p => `<button type="button" class="pos-row" data-act="editar" data-de="${p.de}" data-s="${esc(p.s)}"><span class="nm"><span class="dot" style="background:var(${p.de === 'Inés' ? '--ines' : '--sergio'})"></span><span>${esc(p.n)}</span>${planChip(p)}</span><span class="v">${eur(p.imp)}</span>
       <span class="s1">${motivoSin(p)}</span><span class="s2"></span></button>`).join('');
@@ -3978,7 +3980,7 @@
     // Todo lo que puede salir como punto: el catálogo, vuestras posiciones con sus alternativas y los cambios de moneda que hagan falta
     function principales() {
       const l = [...K.sectores.map(x => x[0]), ...K.temas.map(x => x[0]), ...K.indices.map(x => x[0]), ...K.paises.flatMap(x => x[1]), ...K.comparar.map(x => x[0]),
-        ...Object.keys(K.alternativas), ...Object.values(K.alternativas).flat(), ...PAREJAS.flat(), 'EURUSD=X', 'EURKRW=X'];
+        ...Object.keys(K.alternativas), ...Object.values(K.alternativas).flat(), ...PAREJAS.flat(), 'EURUSD=X', 'EURKRW=X', 'EURGBP=X'];
       for (const p of todasPos()) { l.push(p.s, ...altDe(p)); const f = D && D.s[p.s] && L.fxDe(D.s[p.s].cur); if (f) l.push(f.s); }
       return [...new Set(l)].filter(s => /^[A-Za-z0-9^.=\-]{1,15}$/.test(s)).slice(0, 120);
     }
